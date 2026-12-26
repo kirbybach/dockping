@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dockping.kirbybach.me/">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image" content="https://dockping.kirbybach.me/social.jpg">
+<meta property="og:image" content="https://dockping.kirbybach.me/social.jpg?v=3">
 <meta property="og:image:alt" content="DockPing showing a sample Codex conversation beside the Mac Dock">
 <meta name="theme-color" content="#f8f9f5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23141d20'/%3E%3Cpath d='M8 21v5q0 4 4 4h16q4 0 4-4v-5' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='15' r='6.2' fill='%23b4f758'/%3E%3C/svg%3E">
@@ -43,26 +43,33 @@ h1 em{font:italic 1.09em/.88 Georgia,"Times New Roman",serif;letter-spacing:-.05
 #preview{position:relative;margin-top:-136px;isolation:isolate;height:clamp(435px,54vh,570px);display:flex;justify-content:flex-end;align-items:center;flex-direction:column;padding:0 12px 27px;overflow:hidden}
 #land{position:absolute;inset:0;width:100%;height:100%;z-index:-1;mask-image:linear-gradient(transparent,#000 22%)}
 #preview:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,var(--paper),#e4f2f7 33%,#b8dced 59%,#e4dbb0 78%)}
-.stage{--size:clamp(52px,5.4vw,72px);--pad:calc(.19 * var(--size));display:flex;justify-content:center;align-items:stretch;gap:12px;height:calc(var(--size)*1.47);position:relative}
-.dock,.widget{position:relative;border-radius:calc(.43 * var(--size));display:flex;align-items:center;gap:calc(.15 * var(--size));padding:var(--pad);padding-bottom:calc(1.35 * var(--pad));background:linear-gradient(140deg,#ffffff89,#e0f0f063 63%,#f2f9ff91);box-shadow:inset 0 1px 1px 1px #ffffffb0,inset 0 -1px 2px 1px #ffffff72,0 0 0 1px #23393a26,0 10px 24px #05152029,0 2px 3px #05152022;-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
-.tile,.agent{position:relative;display:block;flex:none}
-.tile>svg,.agent>svg{width:var(--size);height:var(--size);border-radius:24%;box-shadow:0 2px 3px #0217293b,inset 0 0 1px 1px #ffffff50}
-.tile.running:after,.widget:after{content:"";position:absolute;width:5px;height:5px;border-radius:100%;background:#07101199;left:50%;transform:translate(-50%);bottom:calc(-.155 * var(--size))}
-.dock .separator{height:92%;width:1px;background:#1b262c3b;box-shadow:1px 0 #fff4;margin:0 .25em}
-.widget{transition:background-color .2s,transform .18s;color:#10151c;text-align:left;gap:calc(.22 * var(--size));padding-right:calc(.28 * var(--size));background-color:#faffff6b}
-.widget:after{left:calc(.69 * var(--size));bottom:calc(.1 * var(--size))}
-.widget:hover{transform:translateY(-3px);background-color:#fff9}
-.widget:active{transform:scale(.98)}
-.badge{position:absolute;top:-6%;right:-6%;display:grid;place-items:center;border-radius:50%;width:35%;aspect-ratio:1;color:white;background:#fa3b35;font-weight:bold;font-size:calc(.24 * var(--size));box-shadow:0 2px 4px #04171c29}
-.chat{font-size:clamp(15px,1.4vw,19px);font-weight:650;letter-spacing:-.025em;min-width:8em;margin-top:3%}
-.state{font-size:.8em;margin-top:.33em;display:flex;align-items:center;gap:.4em;font-weight:500;letter-spacing:-.01em}
-.state:before{content:"";width:.6em;height:.6em;background:#e46a0c;border-radius:50%;box-shadow:inset 0 0 0 1px #061b3330}
-[data-state="running"] .state:before{background:#0673fd}
-[data-state="done"] .state:before{background:#0e894d}
-.ping{animation:ping .83s cubic-bezier(.29,.02,.22,1)}
-@keyframes ping{0%,43%,71%,100%{transform:translateY(0)}21%{transform:translateY(-48%)}58%{transform:translateY(-19%)}83%{transform:translateY(-8%)}}
-.point{position:absolute;bottom:calc(100% + 56px);right:7%;font:italic 21px Georgia,serif;transform:rotate(-6deg);color:#112c36;text-shadow:0 0 7px #fff,0 0 12px #fff,0 0 16px #fff;white-space:nowrap;pointer-events:none}
-.point svg{position:absolute;left:65%;top:98%}
+/* The widget is rendered by ChatSummary.drawSummary. Its two layers
+   keep the ChatGPT icon free to bounce without moving the text or the ring. */
+.stage{--unit:clamp(84px,7.5vw,106px);position:relative;display:flex;align-items:stretch;justify-content:center;gap:calc(.108 * var(--unit));height:var(--unit)}
+.dock:before,.widget{position:relative;border-radius:calc(var(--unit)*.32);background:linear-gradient(155deg,#273637af,#10191fd1);box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 1px #fffa,inset 0 0 0 1px #ffffff57,0 10px 26px #0712133b,0 1px 3px #06120e36;-webkit-backdrop-filter:blur(20px) saturate(1.55);backdrop-filter:blur(20px) saturate(1.55)}
+.dock:before{content:"";position:absolute;inset:0;left:calc(-1 * var(--spread,0px));transition:left .16s;pointer-events:none;z-index:-1}
+.dock{position:relative;isolation:isolate;display:flex;align-items:center;gap:calc(var(--unit)*.045);padding:0 calc(var(--unit)*.105);cursor:default;user-select:none}
+.tile{width:calc(var(--unit)*.745);aspect-ratio:1;position:relative;flex:none;display:block;transform:translateX(var(--push,0px));transition:transform .16s cubic-bezier(.25,.7,.35,1)}
+.tile:before{content:"";position:absolute;inset:0;background:url('apps.webp') var(--icon) center / 600% 100% no-repeat;transform-origin:center 95%;transform:scale(var(--zoom,1));transition:transform .15s cubic-bezier(.25,.7,.35,1);pointer-events:none}
+.tile.running:after{content:"";position:absolute;width:calc(var(--unit)*.047);aspect-ratio:1;border-radius:50%;background:#fffb;left:50%;transform:translate(-50%);bottom:calc(-.07 * var(--unit));pointer-events:none}
+.dock .separator{height:70%;width:1px;background:#0004;box-shadow:1px 0 #fff4;margin-inline:calc(var(--unit)*.067);transition:transform .16s;transform:translateX(var(--push,0px))}
+.tip{position:absolute;left:50%;bottom:158%;background:#253338ef;border-radius:10px;color:#fff;white-space:nowrap;font-size:14px;font-weight:500;box-shadow:0 3px 14px #16252d29,inset 0 0 0 1px #ffffff35;padding:6px 12px;pointer-events:none;opacity:0;transform:translate(-50%,4px);transition:opacity .12s,transform .15s}
+.tip:after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#253338ef}
+.tile.focus .tip{opacity:1;transform:translate(-50%,0)}
+.widget{height:100%;aspect-ratio:268/78;display:block;flex:none;transition:background-color .16s,transform .16s}
+.widget:before,.agent{content:"";position:absolute;inset:0;pointer-events:none;background:url('widget.webp?v=2') 0 25% / 100% 500% no-repeat}
+.agent{background-position:0 0}
+.widget:not([data-state=pending]) .agent{background-position:0 50%}
+.widget[data-state=running]:before{background-position:0 75%}
+.widget[data-state=done]:before{background-position:0 100%}
+.widget:hover{background-color:#15293347;transform:translateY(-2px)}
+.widget:active{transform:scale(.985)}
+.chat{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.ping{animation:ping .91s linear}
+@keyframes ping{0%,54.95%,84.62%,100%{transform:translateY(0);animation-timing-function:cubic-bezier(.33,.67,.67,1)}27.47%,69.78%,92.31%{animation-timing-function:cubic-bezier(.33,0,.67,.33)}27.47%{transform:translateY(-62%)}69.78%{transform:translateY(-18.08%)}92.31%{transform:translateY(-4.86%)}}
+.widget .tip{bottom:calc(100% + 11px)}
+.widget:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
+@media(hover:hover){.widget:hover .tip{opacity:1;transform:translate(-50%,0)}}
 .caption{gap:15px;color:white;position:relative;margin-top:28px;font-size:14px;font-weight:500;text-shadow:0 1px 4px #15262c55;min-height:29px}
 .caption button{font-weight:550;color:inherit;min-height:40px;padding:0 4px}
 .caption button:hover{text-decoration:underline;text-underline-offset:3px}
@@ -90,23 +97,24 @@ details p{font-size:16px;line-height:1.6;letter-spacing:-.009em;color:var(--soft
 details a,footer a{text-decoration:underline;text-underline-offset:3px}
 details a{font-weight:550;color:var(--ink)}
 footer{border-top:1px solid #d8deda;font-size:13px;line-height:1.5;color:var(--soft);padding-block:28px}
-@media(max-width:840px){.tile.more{display:none}.hero{padding-top:40px}.point{right:9%}.stage{--size:54px}.lede{max-width:445px}}
+@media(max-width:880px){.tile.more{display:none}.hero{padding-top:40px}.stage{--unit:min(90px,11vw)}.lede{max-width:445px}}
+@media(max-width:690px){.tile.extra,.separator{display:none}.stage{--unit:13vw}}
 @media(max-width:590px){
 header{padding:19px 20px}.brand{font-size:19px;gap:8px}.brand svg{width:33px;height:33px}nav{gap:17px;font-size:13px}
 .hero{padding-top:32px}h1{font-size:clamp(38px,11vw,60px);line-height:1.04}.lede{font-size:17px;max-width:390px;margin:19px auto 23px;padding:0 7px}
 .cta{font-size:15px;padding:14px 20px}.requirements{font-size:12px}#preview{height:420px;margin-top:-110px;padding-bottom:23px}
-.stage{--size:clamp(38px,10.9vw,50px);gap:8px}.tile.extra,.separator{display:none}
-.stage .widget{gap:9px;padding-right:12px}.chat{font-size:14px;min-width:7.65em}.state{font-size:11.5px}
-.point{font-size:19px;bottom:calc(100% + 55px)}.caption{margin-top:21px;gap:10px;font-size:13px}
+.stage{--unit:min(79px,15vw)}.tile.small{display:none}
+
+.caption{margin-top:21px;gap:10px;font-size:13px}
 footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}.faq{padding:58px 23px}.faq h2{margin-bottom:20px}summary{font-size:17px}
 }
-@media(max-width:420px){.tile.small{display:none}.stage{--size:clamp(37px,11.5vw,48px)}}
-@media(max-width:345px){nav{gap:11px}.chat{font-size:13px}.tile.tiny{display:none}.caption{font-size:12px}}
+@media(max-width:465px){.tile.tiny{display:none}.stage{--unit:17.25vw}}
+@media(max-width:345px){nav{gap:11px}.dock{display:none}.stage{--unit:25vw}.caption{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<noscript><style>.caption,.point{display:none}#preview{padding-bottom:90px}.widget{pointer-events:none}</style></noscript>
+<noscript><style>.caption{display:none}#preview{padding-bottom:90px}.widget{pointer-events:none}</style></noscript>
 <header>
 <a class="brand" href="./" aria-label="DockPing home"><svg class="mark" aria-hidden="true" viewBox="0 0 40 40" width="38" height="38"><rect width="40" height="40" rx="11" fill="#141d20"/><path d="M8 21v5q0 4 4 4h16q4 0 4-4v-5" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round"/><circle cx="20" cy="15" r="6.2" fill="#b4f758"/></svg>DockPing</a>
 <nav aria-label="Main"><a href="#faq">FAQ</a><a href="https://github.com/kirbybach/dockping">GitHub <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav>
@@ -144,21 +152,19 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 </svg>
 <div class="stage">
 <div class="dock" aria-hidden="true">
-<span class="tile running"><svg viewBox="0 0 64 64"><defs><linearGradient id="blue" x2="0" y2="1"><stop stop-color="#52dafd"/><stop offset="1" stop-color="#1680fc"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#blue)"/><path d="M35 0H49Q64 0 64 15V49Q64 64 49 64H37Q32 53 34 36H26Q26 20 35 0" fill="#f1faff"/><path d="M16 17v7m31-7v7M14 40q18 12 36 0" fill="none" stroke="#102344" stroke-width="3" stroke-linecap="round"/></svg></span>
-<span class="tile small"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="white"/><circle cx="32" cy="32" r="28" fill="url(#blue)"/><circle cx="32" cy="32" r="24" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1.05 2.72"/><path d="M52 12 36 36 28 28Z" fill="#fc4535"/><path d="M12 52 36 36 28 28Z" fill="white"/></svg></span>
-<span class="tile running"><svg viewBox="0 0 64 64"><defs><linearGradient id="terminal" x2=".2" y2=".85"><stop stop-color="#47464d"/><stop offset="1" stop-color="#0c0b0f"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#e5e6eb"/><rect x="2" y="2" width="60" height="60" rx="13" fill="url(#terminal)"/><path d="M15 16 26 26 15 36M30 37H45" fill="none" stroke="white" stroke-width="3.3" stroke-linejoin="round"/></svg></span>
-<span class="tile extra"><svg viewBox="0 0 64 64"><defs><linearGradient id="leaf" x2="0" y2="1"><stop stop-color="#73ed76"/><stop offset="1" stop-color="#04b942"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#leaf)"/><path d="M32 11a23 19 0 1 1-7 37l-12 5 5-9a23 19 0 0 1 14-33" fill="white"/></svg></span>
-<span class="tile more"><svg viewBox="0 0 64 64"><defs><linearGradient id="music" x2="0" y2="1"><stop stop-color="#ff7175"/><stop offset="1" stop-color="#f92c4e"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#music)"/><path fill="white" d="M24 20Q24 17 27 16L47 12Q50 11 50 14V42C50 53 33 53 35 44Q35 40 44 39L46 38V23L28 27V47C28 58 11 58 13 49Q13 45 22 44L24 43Z"/></svg></span>
+<span class="tile running" style="--icon:0%"><span class="tip">Finder</span></span>
+<span class="tile small" style="--icon:20%"><span class="tip">Safari</span></span>
+<span class="tile running" style="--icon:40%"><span class="tip">Terminal</span></span>
+<span class="tile extra" style="--icon:60%"><span class="tip">Messages</span></span>
+<span class="tile more" style="--icon:80%"><span class="tip">Music</span></span>
 <i class="separator"></i>
-<span class="tile tiny"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#fcfcfc"/><path d="M0 16Q0 0 16 0H48Q64 0 64 16v4H0" fill="#ffc73a"/><path d="M0 28H64M0 39H64M0 50H64" stroke="#b8b8bc"/></svg></span>
+<span class="tile tiny" style="--icon:100%"><span class="tip">Notes</span></span>
 </div>
 <button id="widget" type="button" disabled class="widget" data-state="pending" aria-haspopup="dialog">
-<span class="agent">
-<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="white"/><g stroke="#141d20" stroke-width="4" stroke-linejoin="round" fill="none"><path d="M19 32v-7a8 8 0 0 1 8-8h15a8 8 0 0 1 8 8v14l-6-4"/><path d="M13 32a7 7 0 0 1 7-7h14a7 7 0 0 1 7 7v4a7 7 0 0 1-7 7h-9l-10 6 1-7a7 7 0 0 1-3-6Z"/></g><circle cx="23" cy="34" r="2.1"/><circle cx="31" cy="34" r="2.1"/></svg>
-<span class="badge" aria-hidden="true">!</span></span>
-<span class="chat" aria-live="polite">Fix dark mode<span class="state">Needs approval</span></span>
+<span class="agent" aria-hidden="true"></span>
+<span class="tip" aria-hidden="true">Open sample chat</span>
+<span class="chat" aria-live="polite">Open sample chat · ChatGPT · Codex · Fix dark mode · <span class="state">Needs approval</span> · 74% usage remaining</span>
 </button>
-<span class="point" aria-hidden="true">Try the widget<svg width="40" height="48" viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5q10 17-8 34m-1-12 1 13 12-5"/></svg></span>
 </div>
 <figcaption class="caption"><button id="all" aria-haspopup="dialog"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"/></svg>All sample chats</button><i aria-hidden="true"></i>
 <button id="replay"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 2v4h4M2 6a6 6 0 1 1 .6 5"/></svg>Replay alert</button></figcaption>
@@ -193,7 +199,6 @@ let selected, alertTimer, finishTimer;
 function setStatus(state) {
   widget.dataset.state = state;
   find(".state").textContent = find("#firstStatus").textContent = statuses[state];
-  find(".badge").hidden = state !== "pending";
   agent.classList.remove("ping");
   if (state === "pending") {
     void agent.offsetWidth;
@@ -257,6 +262,51 @@ if (window.IntersectionObserver) {
   },{threshold:0.8});
   observer.observe(widget);
 }
+
+// Keep hit testing on the shelf. Transforms on neighboring tiles should
+// never cause another hover to fire or turn the static icons into controls.
+const dock = find(".dock");
+const tiles = [...dock.querySelectorAll(".tile")];
+const divider = dock.querySelector(".separator");
+const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)") || {matches:false};
+function resetDock() {
+  for (const icon of tiles) {
+    icon.classList.remove("focus");
+    icon.style.removeProperty("--push");
+    icon.style.removeProperty("--zoom");
+  }
+  divider.style.removeProperty("--push");
+  dock.style.removeProperty("--spread");
+}
+function magnify(event) {
+  if (event.pointerType === "touch") return;
+  const x = event.clientX - dock.getBoundingClientRect().left;
+  const visible = tiles.filter(icon => icon.offsetWidth);
+  const width = visible[0]?.offsetWidth;
+  if (!width) return;
+  const distances = visible.map(icon => (x - icon.offsetLeft - width/2)/width);
+  const index = distances.reduce((best,d,i) => Math.abs(d)<Math.abs(distances[best]) ? i : best,0);
+  if (Math.abs(distances[index]) > .59) {resetDock();return}
+  // Anchor the right edge so the Notes tile never covers DockPing.
+  let expansion = 0;
+  const amounts = distances.map(d => motion.matches ? 0 : .48*Math.exp(-1.55*d*d));
+  const limit = Math.max(0, dock.getBoundingClientRect().left - 4);
+  const ratio = Math.min(1,limit/Math.max(1,width*amounts.reduce((a,b)=>a+b,0)));
+  for (let i=visible.length-1;i>=0;i--) {
+    const el = visible[i], extra = amounts[i]*ratio*width;
+    el.style.setProperty("--push",(-expansion-extra/2)+"px");
+    el.style.setProperty("--zoom",1+amounts[i]*ratio);
+    el.classList.toggle("focus",i===index);
+    expansion+=extra;
+    if (el.classList.contains("tiny")) divider.style.setProperty("--push",-expansion+"px");
+  }
+  dock.style.setProperty("--spread",expansion+"px");
+}
+dock.addEventListener("pointermove",magnify);
+dock.addEventListener("pointerleave",resetDock);
+dock.addEventListener("pointercancel",resetDock);
+window.addEventListener("blur",resetDock);
+window.addEventListener("resize",resetDock);
 
 // Draw a fixed treeline on each ridge. The landscape scales with the preview.
 function drawLandscape() {
