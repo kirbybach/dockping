@@ -1,0 +1,239 @@
+#if NATIVE_CHECKS
+import AppKit
+
+func runNativeChecks() {
+    let app = NSApplication.shared
+    app.setActivationPolicy(.prohibited)
+    app.finishLaunching()
+    checkHeadlineClick()
+    checkCompactWidths()
+    checkSidebar()
+    checkIconFlight()
+}
+
+private func checkHeadlineClick() {
+    let view = ChatSummary(frame:.zero)
+    view.usage = ChatUsage.Window(usedPercent:64,windowDurationMins:10080,resetsAt:nil)
+    let panel = DockWidgetPanel(widget:view,label:"Test chat")
+    panel.applySize(NSSize(width:308,height:76))
+    panel.contentView?.layoutSubtreeIfNeeded()
+    let button = view.subviews.compactMap { $0 as? HitArea }.first!
+    func pointer(_ type: NSEvent.EventType, option: Bool = false, outside: Bool = false) -> NSEvent {
+        let p = button.convert(NSPoint(x: outside ? -20 : button.bounds.midX, y:button.bounds.midY),to:nil)
+        return NSEvent.mouseEvent(with:type, location:p, modifierFlags:option ? [.option] : [],
+            timestamp:CACurrentMediaTime(),windowNumber:panel.windowNumber,context:nil,eventNumber:0,
+            clickCount:1,pressure:1)!
+    }
+    let first = "22222222-2222-4222-8222-222222222222"
+    let other = "11111111-1111-4111-8111-111111111111"
+    func row(_ id: String, _ phase: ChatPhase) -> ChatRow {
+        ChatRow(source:.local,id:id,title:"Same title",phase:phase,timestamp:1,turn:"demo")
+    }
+    let regular = SidebarLabels.parse(labels:["Test chat","Thinking"],url:URL(string:"https://chatgpt.com/c/\(first)?discard=yes#fragment"))!
+    require(regular.destination?.absoluteString == "https://chatgpt.com/c/\(first)", "Unexpected sidebar destination")
+    for url in ["https://chatgpt.com/c/wrong/\(first)","https://unrelated.example/c/\(first)",
+                "codex://threads/new","codex://settings/\(first)","https://chatgpt.com:443/c/\(first)"] {
+        require(ChatLink(URL(string:url)) == nil, "Unexpected deep link accepted")
+    }
+    var opened: [URL?] = []
+    var lists = 0
+    view.onOpen = { opened.append($0?.destination) }
+    view.onShow = { lists += 1 }
+    for phase in ChatPhase.allCases {
+        let target = row(first,phase)
+        view.snapshot = ChatSnapshot(rows:[target,row(other,.input)])
+        button.mouseDown(with:pointer(.leftMouseDown))
+        view.usage = ChatUsage.Window(usedPercent:Double(90-phase.rawValue),windowDurationMins:300,resetsAt:nil)
+        view.snapshot = ChatSnapshot(rows:[row(other,.approval),target])
+        button.mouseUp(with:pointer(.leftMouseUp))
+        require(opened.last == target.destination && lists == 0, "Changed chat during a press")
+    }
+    view.snapshot = ChatSnapshot(rows:[regular,row(other,.input)], privateTitles:true)
+    require(!button.name.contains(regular.title), "Private title leaked to the accessible label")
+    require(button.accessibilityPerformPress() && opened.last == regular.destination, "VoiceOver target mismatch")
+    let noLink = SidebarLabels.parse(labels:["Same title","Thinking"])!
+    let running = row(first,.thinking)
+    let observed = ChatRow(source:.sidebar,id:"unlinked",title:running.title,phase:.thinking,timestamp:20,turn:"sample")
+    let both = ChatSnapshot.merged(local:[running],sidebar:[observed],dismissed:[])
+    view.snapshot = ChatSnapshot(rows:ChatSnapshot.including(prompts:[], in:both))
+    require(view.snapshot.rows == [running,observed] && view.snapshot.detail == "Thinking",
+            "Reopening the sidebar displaced or double-counted a linked running chat")
+    button.mouseDown(with:pointer(.leftMouseDown))
+    button.mouseUp(with:pointer(.leftMouseUp))
+    require(opened.last == running.destination && lists == 0, "Sidebar observation took over click")
+    let two = ChatSnapshot(rows:ChatSnapshot.ordered([observed,running,row(other,.thinking)]))
+    require(two.detail == "Thinking" && two.thinking > 1, "Other running chats changed the headline")
+    let finished = (0..<6).map {
+        ChatRow(source:.local,id:UUID().uuidString,title:"Chat \($0)",phase:.done,timestamp:Double($0),turn:"test")
+    }
+    view.snapshot = ChatSnapshot(rows:ChatSnapshot.ordered(finished))
+    require(view.snapshot.detail == "Done" && button.name == "Chat 5, Done. Open this chat",
+            "Recent history replaced the displayed chat's completion status")
+    let otherChats = finished + [row(other,.thinking),row(other,.approval),row(other,.input)]
+    for phase in ChatPhase.allCases {
+        let current = row(first,phase)
+        let single = ChatSnapshot(rows:[current])
+        let mixed = ChatSnapshot(rows:[current] + otherChats)
+        view.snapshot = mixed
+        require(mixed.detail == current.status && button.name == "Same title, \(current.status). Open this chat",
+                "Another chat affected the visible or accessible status")
+        for space in stride(from:55,through:320,by:5) {
+            let full = ChatSummary.fit(mixed,space:CGFloat(space),scale:1)
+            let alone = ChatSummary.fit(single,space:CGFloat(space),scale:1)
+            require(full == alone, "Another chat affected compact status")
+        }
+    }
+    var pending = observed
+    pending.phase = .approval
+    let urgent = ChatSnapshot(rows:ChatSnapshot.merged(local:[running],sidebar:[pending],dismissed:[]))
+    require(urgent.rows.first == pending && urgent.direct == nil, "An unlinked approval lost priority or borrowed a link")
+    require(urgent.detail == "Check approval", "An unverified prompt appeared confirmed")
+    require(ChatSnapshot.ordered([observed,row(other,.done)]).first == observed, "Recent activity hid ongoing work")
+    view.snapshot = ChatSnapshot(rows:[noLink,row(other,.thinking)])
+    button.mouseDown(with:pointer(.leftMouseDown))
+    button.mouseUp(with:pointer(.leftMouseUp))
+    require(opened.last! == nil && lists == 0, "Skipped the headline or opened a list for an unknown ID")
+    let count = opened.count
+    button.mouseDown(with:pointer(.leftMouseDown,option:true))
+    button.mouseUp(with:pointer(.leftMouseUp))
+    button.mouseDown(with:pointer(.leftMouseDown))
+    button.mouseUp(with:pointer(.leftMouseUp,outside:true))
+    require(opened.count == count && lists == 1, "Option-click or cancelled press triggered navigation")
+    print("Headline click, status changes during press, Option-click, unknown link and VoiceOver passed")
+}
+
+private func checkCompactWidths() {
+    require(ChatSummary.fit(single,space:140,scale:1).text == "Needs your reply", "Compact request lost its action")
+    for phase in [ChatPhase.approval, .input] {
+        let s = ChatSnapshot(rows:[sampleRow("Job",phase,id)])
+        for w in 153...260 {
+            let fit = ChatSummary.fit(s, space:CGFloat(w-96),scale:70/78)
+            require(!fit.text.isEmpty, "Action disappeared at compact boundary")
+            let length = (fit.text as NSString).size(withAttributes:[.font:NSFont.systemFont(ofSize:12.5*70/78,weight:.medium)]).width
+            require(length + (fit.chevron ? 30 : 0) <= CGFloat(w-96), "Action clipped")
+        }
+    }
+    for height in stride(from:32.0,through:150.0,by:2) {
+        let scale = min(1.60,max(0.72,height/78))
+        for space in stride(from:45.0,through:420.0,by:5) {
+            for status in [68.0,94.0,134.0,209.0] {
+                switch ChatSummary.usagePlacement(height:height,space:space,scale:scale,statusWidth:status) {
+                case .ring(let d):
+                    require(space-d-round(9*scale) >= status && d <= height,"Ring overlaid status or exceeded height")
+                case .inline(let w):
+                    require(space-w-round(5*scale) >= 61*scale && height >= 52,"Inline usage displaced the title")
+                case .bar: break
+                }
+            }
+        }
+    }
+    print("Compact labels and usage meter placements passed")
+}
+
+private func checkIconFlight() {
+    func sample(_ phase: ChatPhase, _ key: String) -> ChatSnapshot {
+        ChatSnapshot(rows:[ChatRow(source:.local,id:key,title:"Sample",phase:phase,timestamp:0,turn:"first")])
+    }
+    let ask = sample(.input,id)
+    guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+        print("Skipping native bounce fixture with Reduce Motion on")
+        return
+    }
+    // Exercise real AppKit surfaces invisibly, without moving the user's pointer.
+    let view = ChatSummary(frame:.zero)
+    let panel = DockWidgetPanel(widget:view,label:"Test alert")
+    panel.applySize(NSSize(width:320,height:80),origin:NSPoint(x:20,y:150))
+    panel.alphaValue = 0
+    panel.orderFrontRegardless()
+    defer { view.stopFeedback(); panel.orderOut(nil) }
+    let original = panel.glassFrame
+    view.snapshot = ask
+    func flights() -> [ChatIconFlight] { NSApp.windows.compactMap { $0 as? ChatIconFlight }.filter(\.isVisible) }
+    for dy: CGFloat in [15,46,30,6,12,1] {
+        view.setIconLift(dy)
+        let active = flights()
+        require(active.count == 1 && active[0].ignoresMouseEvents && !active[0].canBecomeKey &&
+                !active[0].canBecomeMain && active[0].frame.minY == original.minY+dy &&
+                active[0].frame.midX == original.minX+view.iconMidX && panel.glassFrame == original,
+                "Icon moved the click target or left an extra surface")
+    }
+    view.setIconLift(0)
+    require(flights().isEmpty,"Flight survived landing")
+    view.setIconLift(12)
+    view.snapshot = sample(.done,id)
+    require(flights().isEmpty,"Flight survived completion")
+    view.snapshot = ask
+    view.setIconLift(10)
+    view.visibilityChanged(false)
+    require(flights().isEmpty,"Flight survived widget dismissal")
+    print("Bounce hit area and panel cleanup passed")
+}
+
+// Exercise the real Accessibility traversal against this test process alone.
+// An identically labeled control outside the sidebar must never count.
+func checkSidebar() {
+    guard AXIsProcessTrusted() else {
+        print("Skipping native sidebar fixture because the test process lacks Accessibility")
+        return
+    }
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 340),
+                          styleMask: [.titled], backing: .buffered, defer: false)
+    window.title = "DockPing sidebar test"
+    let root = NSView(frame: window.contentView!.bounds)
+    window.contentView = root
+    let sidebar = NSView(frame: root.bounds)
+    sidebar.setAccessibilityElement(true)
+    sidebar.setAccessibilityRole(.group)
+    sidebar.setAccessibilityLabel("Chat history")
+    root.addSubview(sidebar)
+    let expected: [String: ChatPhase] = [
+        "Alpha": .approval, "Beta": .thinking, "Gamma": .unread,
+        "Delta": .input, "Epsilon": .done, "Zeta": .interrupted
+    ]
+    let labels = ["Alpha\nNeeds approval", "Beta · Thinking", "Gamma, Unread", "Delta\nNeeds input",
+                  "Epsilon, Done", "Zeta, Interrupted", "Unlabeled title"]
+    for (index, title) in labels.enumerated() {
+        let button = NSButton(title: title, target: nil, action: nil)
+        button.setAccessibilityLabel(title)
+        button.frame = NSRect(x: 5, y: 20 + 40*index, width: 400, height: 32)
+        sidebar.addSubview(button)
+    }
+    root.addSubview(NSButton(title: "Outside, Needs approval", target: nil, action: nil))
+    let prompt = NSView(frame: root.bounds)
+    prompt.setAccessibilityElement(true)
+    prompt.setAccessibilityRole(.group)
+    root.addSubview(prompt)
+    for (i, title) in ["Deny","Approve"].enumerated() {
+        let button = NSButton(title: title, target: nil, action: nil)
+        button.frame = NSRect(x: 5+110*i, y: 3, width: 100, height: 24)
+        prompt.addSubview(button)
+    }
+    window.alphaValue = 0
+    window.ignoresMouseEvents = true
+    window.orderFrontRegardless()
+    defer { window.orderOut(nil) }
+    RunLoop.main.run(until: Date().addingTimeInterval(0.15))
+    var sample: ChatSidebar.Sample?
+    var hidden: ChatSidebar.Sample?
+    DispatchQueue.global().async {
+        let pid = ProcessInfo.processInfo.processIdentifier
+        let result = ChatSidebar(pid: pid).read(controls: true)
+        let redacted = ChatSidebar(pid: pid).read(privateTitles: true)
+        DispatchQueue.main.async {
+            sample = result
+            hidden = redacted
+        }
+    }
+    let deadline = Date().addingTimeInterval(2)
+    while sample == nil && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
+    guard let sample, sample.state == .connected else { fatalError("Native sidebar fixture unreadable \(String(describing: sample?.state))") }
+    require(sample.prompts == [.approval], "Visible approval pair missed in the test window")
+    require(sample.rows.count == expected.count && Set(sample.rows.map(\.title)) == Set(expected.keys),
+            "Unlabeled or out-of-scope control counted as a chat")
+    require(sample.rows.allSatisfy { expected[$0.title] == $0.phase }, "Incorrect sidebar status")
+    require(hidden?.rows.count == expected.count && hidden?.rows.allSatisfy {
+        $0.title == "ChatGPT" && $0.id.hasPrefix("row-")
+    } == true, "Private sidebar exposed titles through labels or identifiers")
+    print("Native sidebar labels, privacy and out-of-scope filtering passed")
+}
+#endif

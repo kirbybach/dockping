@@ -1,0 +1,168 @@
+import ServiceManagement
+import SwiftUI
+
+final class Options: ObservableObject {
+  @Published var request = true
+  @Published var login = LoginItem.enabled
+  @Published var consent = LiveDockRow.permitted
+  @Published var tab = 0
+  static let key = "DockPingSettings"
+  @Published var settings: Settings {
+    didSet {
+      if oldValue != settings {
+        UserDefaults.standard.set(try? JSONEncoder().encode(settings), forKey: Self.key)
+        onChange?()
+      }
+    }
+  }
+  @Published var notice = ""
+  var onChange: (() -> Void)?
+  init() {
+    settings =
+      UserDefaults.standard.data(forKey: Self.key).flatMap {
+        try? JSONDecoder().decode(Settings.self, from: $0)
+      } ?? Settings()
+  }
+}
+
+struct SampleWidget: NSViewRepresentable {
+  let request: Bool
+  func makeNSView(context: Context) -> NSView {
+    let first = ChatRow(
+      source: .local, id: "preview", title: "Build the landing page",
+      phase: request ? .approval : .thinking, timestamp: 1, turn: "example")
+    let other = ChatRow(
+      source: .local, id: "other", title: "Run the tests", phase: .thinking, timestamp: 0,
+      turn: "test")
+    return DockPanel.demoView(
+      snapshot: ChatSnapshot(rows: [first, other], localAvailable: true),
+      usage: nil, frame: NSRect(x: 0, y: 0, width: 274, height: 66))
+  }
+  func updateNSView(_ view: NSView, context: Context) {}
+}
+
+struct Preferences: View {
+  @ObservedObject var model: Options
+  let welcome: Bool
+  let complete: () -> Void
+  private var wantsAccess: Bool {
+    model.settings.controls || model.settings.sidebar || model.settings.accessibility
+  }
+  var body: some View {
+    VStack(spacing: 16) {
+      if welcome {
+        VStack(spacing: 6) {
+          Text("Meet DockPing").font(.system(size: 26, weight: .bold))
+          Text("Know when your agents need you.").foregroundStyle(.secondary)
+        }
+        Button {
+          model.request.toggle()
+        } label: {
+          VStack(spacing: 12) {
+            SampleWidget(request: model.request).id(model.request).frame(width: 274, height: 66)
+            Text(
+              model.request
+                ? "Click to open the sample request" : "Working again  ·  Try another alert"
+            )
+            .font(.callout).foregroundStyle(.white.opacity(0.85))
+          }.frame(maxWidth: .infinity).padding(.vertical, 24)
+            .background(
+              LinearGradient(
+                colors: [Color(rgb: 0x304f60), Color(rgb: 0x10222a)], startPoint: .topLeading,
+                endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 19))
+        }.buttonStyle(.plain)
+        VStack(alignment: .leading, spacing: 12) {
+          Label(
+            "Click to open a chat. Option-click for the list.", systemImage: "cursorarrow.click")
+          Label(
+            "Look for the bell in your menu bar when the Dock hides.", systemImage: "bell.badge")
+          Label("Review and answer every request in ChatGPT.", systemImage: "hand.raised")
+        }.frame(maxWidth: .infinity, alignment: .leading)
+        Text(
+          "Starting reads recent Codex activity on this Mac while ChatGPT runs. Titles stay hidden. Extra checks and account usage are off by default. Keep native alerts on in case a request is missed."
+        )
+        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        HStack {
+          Button("Later", action: complete)
+          Spacer()
+          Button("Start DockPing") {
+            model.settings.enabled = true
+            complete()
+          }
+          .keyboardShortcut(.defaultAction)
+        }
+      } else {
+        HStack {
+          Text("DockPing").font(.title2.bold())
+          Spacer()
+          Toggle("Monitor activity", isOn: $model.settings.enabled).toggleStyle(.switch)
+        }
+        Picker("", selection: $model.tab) {
+          Text("Widget").tag(0)
+          Text("Activity & privacy").tag(1)
+        }.labelsHidden().pickerStyle(.segmented)
+        Form {
+          if model.tab == 0 {
+            Section {
+              Picker("Beside the bottom Dock", selection: $model.settings.left) {
+                Text("Left").tag(true)
+                Text("Right").tag(false)
+              }
+              Toggle("Only show when a chat needs me", isOn: $model.settings.quiet)
+              Toggle("Bounce for new requests", isOn: $model.settings.bounce)
+              Toggle(
+                "Next request shortcut   " + RequestShortcut.label, isOn: $model.settings.shortcut)
+              Toggle(
+                "Launch at login",
+                isOn: Binding(
+                  get: { model.login },
+                  set: { _ in
+                    LoginItem.toggle()
+                    model.login = LoginItem.enabled
+                  }))
+            }
+            Section {
+              Toggle("Show Codex usage", isOn: $model.settings.usage)
+              Text(
+                "Uses the desktop app’s signed-in Codex client to request account limits and token totals. The ring shows the lowest remaining allowance."
+              ).font(.callout).foregroundStyle(.secondary)
+            }
+          } else {
+            Section {
+              Toggle("Hide chat titles", isOn: $model.settings.hideTitles)
+              Toggle("Detect structured questions", isOn: $model.settings.questions)
+              Text(
+                "Local activity uses read-only metadata in ~/.codex. Question matching checks for unanswered IDs. Activity from other accounts in this Mac profile can appear."
+              ).font(.callout).foregroundStyle(.secondary)
+            }
+            Section("Optional Accessibility checks") {
+              Toggle("Check visible prompt buttons", isOn: $model.settings.controls)
+              Toggle("Read visible sidebar status labels", isOn: $model.settings.sidebar)
+              Toggle("Follow live Dock resizing", isOn: $model.settings.accessibility)
+              if wantsAccess && !model.consent {
+                Button("Open Accessibility Settings…") {
+                  NSWorkspace.shared.open(
+                    URL(
+                      string:
+                        "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+                    )!)
+                }
+              }
+            }
+          }
+        }.formStyle(.grouped).frame(height: 330)
+        HStack {
+          Text(model.notice).foregroundStyle(.secondary).font(.callout).lineLimit(2)
+          Spacer()
+          Button("Done", action: complete).keyboardShortcut(.defaultAction)
+        }
+      }
+    }.padding(24).frame(width: 464)
+      .onReceive(
+        NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+      ) { _ in
+        model.consent = LiveDockRow.permitted
+        model.login = LoginItem.enabled
+      }
+  }
+}

@@ -1,2 +1,50 @@
-# dockping
-Native macOS Dock widget for Codex activity, approval requests and usage. https://dockping.kirbybach.me
+# DockPing
+
+See which Codex chat needs you, right beside your Mac Dock. Click the widget to return to a conversation, or Option-click to see recent activity. You review and answer requests in ChatGPT.
+
+[Try the interactive demo](https://dockping.kirbybach.me) · [Build from source](#build-from-source) · [Report a bug](https://github.com/kirbybach/dockping/issues/new?template=bug.md)
+
+[![DockPing with a fictional task beside the Dock](site/social.jpg)](https://dockping.kirbybach.me)
+
+## Build from source
+
+**0.1.0 · Source preview.** Bring an Apple silicon Mac, Xcode with the macOS 26 SDK or newer, and the ChatGPT desktop app with Codex. The deployment target is macOS 14. The development build was compiled and tested on macOS 27.2. Older releases, alternate Dock configurations and different desktop client versions need further testing. This release has no notarized installer.
+
+```sh
+git clone https://github.com/kirbybach/dockping.git
+cd dockping
+./test.sh
+./build.sh
+open build/DockPing.app
+```
+
+Select **Start DockPing**. A bell appears in your menu bar. Start a Codex conversation and look beside the bottom Dock. For regular use, quit DockPing and move the app from the build folder to Applications before enabling launch at login. The local build has an ad hoc signature. Rebuilding it may require you to renew optional Accessibility access. There are no package dependencies or automatic updates.
+
+## How it works
+
+- **Click** the widget to return to the displayed chat. When DockPing cannot verify the destination it opens the desktop app. It never chooses a conversation by title.
+- **Option-click** for the list. Requests come first. The menu bar counts identified requests even when the Dock hides. A question mark indicates an unconfirmed hint.
+- **Right-click** for settings. Pick a side, turn on requests-only mode or disable the bounce. Only new requests bounce while visible. Reduce Motion disables the bounce. A side Dock or a crowded screen can leave only the menu bar available.
+- **Next Request** cycles through waiting conversations. The optional shortcut is Control + Option + Command + Return. If it is taken, use the menu.
+- **Activity Sources** shows what is available. Use Pause Monitoring to stop reading. Clear finished only dismisses results for this session.
+
+## Privacy and limits
+
+The onboarding preview uses fictional data. Once enabled, the reader checks recent activity while the desktop app is running. It reads local Codex metadata from the default Mac profile’s state and history databases in read-only mode. It uses turn status, identifiers and times. Turning off Hide chat titles also reads names. This profile can include conversations from other signed-in accounts. Titles and snapshots stay in memory. DockPing persists preferences, has no telemetry and never sends chats to a DockPing server.
+
+| Optional check | What it does |
+| --- | --- |
+| Structured questions | SQLite checks recent turn items for question IDs without a matching reply. The app gets pending IDs, not message text. |
+| Visible prompt and sidebar checks | Use macOS Accessibility to inspect prompt controls and visible sidebar activity. Hidden, translated or unlabeled rows can be missed. |
+| Live resizing | Uses Accessibility to measure the Dock. Basic placement works without this permission. |
+| Codex usage | Asks the running app’s signed-in Codex client for account limits and token totals. This can contact the account service. The ring shows the lowest remaining percentage. Turn this off to stop reads and clear the display. |
+
+This is an independent utility by [Kirby Bach](https://kirbybach.me). OpenAI and Apple do not sponsor or endorse it. Desktop schemas and UI labels can change. Keep native notifications enabled. Missing data is not evidence that a task finished. If status stops working, check Activity Sources and the installed app version. CLI-only sessions and ordinary questions in message text are outside the current scope.
+
+## Test, update or remove
+
+Run `./test.sh` for isolated SQLite, privacy, alert, link, usage and placement fixtures. Run `./test.sh --native` in a graphical Mac session for widget rendering, clicks and VoiceOver actions. The optional synthetic sidebar test reports a skip if the test process lacks Accessibility. The tests do not require your account.
+
+To update, quit the app, review the [release notes](https://github.com/kirbybach/dockping/releases), pull the latest source and repeat the build. To remove it, turn off Launch at Login, quit, move DockPing.app to the Trash and remove any grant under System Settings → Privacy & Security → Accessibility. To erase preferences, run `defaults delete com.kirbybach.DockPing` while the app is closed. Conversations stay in ChatGPT.
+
+See [release checks](RELEASE.md), [security reporting](SECURITY.md) and the [MIT license](LICENSE). The license covers the code and original materials. Product names and app icons shown in contextual previews belong to their respective owners.
