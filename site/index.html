@@ -57,10 +57,17 @@ h1 em{font:italic 1.09em/.88 Georgia,"Times New Roman",serif;letter-spacing:-.05
 .tip:after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#253338ef}
 .tile.focus .tip{opacity:1;transform:translate(-50%,0)}
 .widget{height:100%;aspect-ratio:268/78;display:block;flex:none;transition:background-color .16s,transform .16s}
-.widget:before,.agent{content:"";position:absolute;inset:0;pointer-events:none;background:url('widget.webp?v=2') 0 25% / 100% 500% no-repeat}
+.widget:before,.agent{content:"";position:absolute;inset:0;pointer-events:none;background:url('widget.webp?v=3') 0 25% / 100% 500% no-repeat}
 .agent{background-position:0 0}
 .widget:not([data-state=pending]) .agent{background-position:0 50%}
 .widget[data-state=running]:before{background-position:0 75%}
+/* Mirror ChatSummary.updateDots, keeping the same native 268 by 78 coordinates. */
+.thinking{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none;fill:white}
+.widget[data-state=running] .thinking{display:block}
+.thinking circle{animation:think 1.28s linear infinite;opacity:.5}
+.thinking circle:nth-child(2){animation-delay:.14s;opacity:.7}
+.thinking circle:nth-child(3){animation-delay:.28s;opacity:.9}
+@keyframes think{0%,50%,100%{opacity:.38}22%{opacity:.96}}
 .widget[data-state=done]:before{background-position:0 100%}
 .widget:hover{background-color:#15293347;transform:translateY(-2px)}
 .widget:active{transform:scale(.985)}
@@ -218,6 +225,7 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 </div>
 <button id="widget" type="button" disabled class="widget" data-state="pending" aria-haspopup="dialog">
 <span class="agent" aria-hidden="true"></span>
+<svg class="thinking" aria-hidden="true" viewBox="0 0 268 78"><circle cx="78" cy="49" r="2"/><circle cx="84" cy="49" r="2"/><circle cx="90" cy="49" r="2"/></svg>
 <span class="tip" aria-hidden="true">Open in ChatGPT · Demo</span>
 <span class="chat" aria-live="polite">Open sample chat · ChatGPT · Codex · Fix dark mode · <span class="state">Needs approval</span> · 74% usage remaining</span>
 </button>
