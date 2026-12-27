@@ -153,9 +153,9 @@ struct Preferences: View {
         }.buttonStyle(.plain)
         VStack(alignment: .leading, spacing: 12) {
           Label(
-            "Click to open a chat and show the next. Option-click for the list.", systemImage: "cursorarrow.click")
+            "Click to open the chat shown. Option-click for the full list.", systemImage: "cursorarrow.click")
           Label {
-            Text("Look for the bird in your menu bar when the Dock hides.")
+            Text("Chats waiting for approval or a reply come first.")
           } icon: {
             Image(nsImage: PingMark.menuImage(enabled: true, waiting: false))
           }
