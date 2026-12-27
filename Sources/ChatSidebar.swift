@@ -112,6 +112,17 @@ struct ChatSidebar {
         var rows: [ChatRow] = []
         var prompts = Set<ChatPhase>()
         var controlsAvailable = false
+        var generating = [ChatLink]()
+
+        // Keep the control and its selected chat in the same window. Never
+        // use a different window's selection, a recent title or a cached row.
+        mutating func observeWindow(_ phase: ChatPhase?, selection: [ChatLink?]) {
+            guard let phase else { return }
+            prompts.insert(phase)
+            guard phase == .thinking, selection.count == 1, let link = selection[0],
+                  !generating.contains(link) else { return }
+            generating.append(link)
+        }
     }
 
     private struct Node {
@@ -120,6 +131,7 @@ struct ChatSidebar {
         let children: [AXUIElement]
         let labels: [String]
         let url: URL?
+        let selected: Bool
     }
 
     private let application: AXUIElement
@@ -133,7 +145,7 @@ struct ChatSidebar {
     private func node(_ element: AXUIElement, inside: Bool) -> Node? {
         guard CACurrentMediaTime() < deadline else { return nil }
         var attributes = ["AXRole", "AXSubrole", "AXVisibleChildren", "AXChildren"]
-        if inside { attributes += ["AXTitle","AXDescription","AXHelp","AXURL"] }
+        if inside { attributes += ["AXTitle","AXDescription","AXHelp","AXURL","AXSelected"] }
         var data: CFArray?
         guard AXUIElementCopyMultipleAttributeValues(element, attributes as CFArray, [], &data) == .success,
               let array = data as? [Any], array.count == attributes.count,
@@ -147,7 +159,8 @@ struct ChatSidebar {
                let label = value as? String { labels.append(label) }
         }
         return Node(role: role, subrole: subrole, children: children, labels: labels,
-                    url: inside ? array[7] as? URL : nil)
+                    url: inside ? array[7] as? URL : nil,
+                    selected: inside && array[8] as? Bool == true)
     }
 
     private func isSidebar(_ item: Node, element: AXUIElement) -> Bool {
@@ -181,7 +194,7 @@ struct ChatSidebar {
         return nil
     }
 
-    private func rows(in elements: [AXUIElement]) -> [ChatRow] {
+    private func rows(in elements: [AXUIElement], selection: inout [ChatLink?]) -> [ChatRow] {
         var result = [ChatRow]()
         var count = 0
         func visit(_ element: AXUIElement, depth: Int) {
@@ -191,6 +204,8 @@ struct ChatSidebar {
                 var labels = item.labels
                 var url = item.url
                 var running = false
+                var selected = item.selected
+                var conflictingLinks = false
                 var remaining = Array(item.children.prefix(16))
                 var i = 0
                 while i < remaining.count && i < 20 && count < 280 {
@@ -200,10 +215,15 @@ struct ChatSidebar {
                     count += 1
                     guard ["AXStaticText","AXImage","AXGroup","AXLink","AXButton","AXProgressIndicator","AXCell"].contains(part.role) else { continue }
                     if part.role == "AXProgressIndicator" { running = true }
+                    if part.role == "AXLink" && part.selected { selected = true }
+                    if let other = ChatLink(part.url), let first = ChatLink(url), first.id != other.id {
+                        conflictingLinks = true
+                    }
                     if url == nil { url = part.url }
                     labels.append(contentsOf: part.labels)
                     remaining.append(contentsOf: part.children.prefix(8))
                 }
+                if selected { selection.append(conflictingLinks ? nil : ChatLink(url)) }
                 if let row = SidebarLabels.parse(labels: labels, url: url, progress: running) { result.append(row) }
             } else if ["AXGroup","AXList","AXOutline","AXScrollArea","AXTable","AXNavigation","AXSplitGroup"].contains(item.role) {
                 for child in item.children.prefix(60) { visit(child, depth: depth+1) }
@@ -220,20 +240,19 @@ struct ChatSidebar {
         guard AXUIElementCopyAttributeValue(application, kAXWindowsAttribute as CFString, &windows) == .success,
               let list = windows as? [AXUIElement] else { return Sample(state: .unavailable) }
         var sample = Sample(state: sidebar ? .unavailable : .off)
+        var phases = [Int: ChatPhase]()
         if controls {
             sample.controlsAvailable = !list.isEmpty
             let limit = CACurrentMediaTime() + 0.20
-            for window in list.prefix(3) where CACurrentMediaTime() < limit {
-                if let phase = PromptControls().read(window: window, deadline: limit) {
-                    sample.prompts.insert(phase)
-                }
+            for (index, window) in list.prefix(3).enumerated() where CACurrentMediaTime() < limit {
+                phases[index] = PromptControls().read(window: window, deadline: limit)
             }
         }
-        guard sidebar else { return sample }
-        for window in list.prefix(3) {
-            if let nodes = findSidebar(window), !nodes.isEmpty {
+        for (index, window) in list.prefix(3).enumerated() {
+            var selection = [ChatLink?]()
+            if sidebar, let nodes = findSidebar(window), !nodes.isEmpty {
                 sample.state = .connected
-                for row in rows(in: nodes) {
+                for row in rows(in: nodes, selection: &selection) {
                     if privateTitles {
                         // Never retain a fallback title as an identifier.
                         sample.rows.append(ChatRow(source: .sidebar, id: row.linkedID ?? "row-\(sample.rows.count)",
@@ -241,6 +260,7 @@ struct ChatSidebar {
                     } else { sample.rows.append(row) }
                 }
             }
+            sample.observeWindow(phases[index], selection: selection)
         }
         return sample
     }

@@ -7,6 +7,12 @@ func runNativeChecks() {
     app.finishLaunching()
     checkSettingsPanel()
     checkResizeSetup()
+    let transient = ChatSummary(frame: .zero)
+    var transitions = [Bool]()
+    transient.onVisibility = { transitions.append($0) }
+    transient.visibilityChanged(true)
+    transient.visibilityChanged(false)
+    require(transitions == [true, false], "Short Dock reveal missed a synchronous visibility change")
     checkUsageDuringDrag()
     checkHeadlineClick()
     checkCoverageBadge()

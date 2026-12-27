@@ -4,7 +4,7 @@ import SQLite3
 let chatAppID = "com.openai.codex"
 
 enum ChatPhase: Int, CaseIterable {
-    case approval, input, failed, thinking, unread, done, interrupted, unknown
+    case approval, input, failed, thinking, unread, done, interrupted, unknown, recent
 
     var badge: String {
         switch self {
@@ -16,6 +16,7 @@ enum ChatPhase: Int, CaseIterable {
         case .done: return "Done"
         case .interrupted: return "Stopped"
         case .unknown: return "Status unavailable"
+        case .recent: return "Recent"
         }
     }
 
@@ -39,6 +40,7 @@ enum ChatPhase: Int, CaseIterable {
         case .done: return "checkmark.circle.fill"
         case .interrupted: return "stop.circle.fill"
         case .unknown: return "questionmark.circle"
+        case .recent: return "clock"
         }
     }
 
@@ -82,7 +84,7 @@ struct ChatLink: Equatable {
 }
 
 struct ChatRow: Equatable {
-    enum Source: String { case local = "Codex", sidebar = "ChatGPT", window = "Visible prompt" }
+    enum Source: String { case local = "Codex", sidebar = "ChatGPT", catalog = "ChatGPT catalog", window = "Visible prompt" }
     let source: Source
     let id: String
     let title: String
@@ -106,7 +108,7 @@ struct ChatRow: Equatable {
     var identity: String { "\(source.rawValue):\(id)" }
     var revision: String { "\(identity):\(turn):\(phase.rawValue)" }
     var destination: URL? {
-        if source == .sidebar { return link?.url }
+        if source == .sidebar || source == .catalog { return link?.url }
         guard source == .local, UUID(uuidString: id) != nil else { return nil }
         return URL(string: "codex://threads/\(id)")
     }
@@ -124,9 +126,11 @@ enum SidebarState: Equatable {
 struct ChatSnapshot: Equatable {
     var rows: [ChatRow] = []
     var localAvailable = false
+    var catalogAvailable = false
     var sidebar = SidebarState.off
     var requestsAvailable = false
     var controlsAvailable = false
+    var generationVisible = false
     var limited = false
     var privateTitles = false
     var requests: [ChatRow] { rows.filter(\.request) }
@@ -141,8 +145,8 @@ struct ChatSnapshot: Equatable {
     }
     var needsAttention: Bool { attention > 0 || uncertain }
     var coverage: String {
-        if !localAvailable && sidebar != .connected { return "Status unavailable" }
-        if sidebar == .unavailable || sidebar == .noPermission { return "Codex only" }
+        if !localAvailable && !catalogAvailable && sidebar != .connected { return "Status unavailable" }
+        if sidebar == .unavailable || sidebar == .noPermission { return catalogAvailable ? "Sidebar unavailable" : "Codex only" }
         if !localAvailable || limited { return "Limited visibility" }
         return "No recent activity"
     }
@@ -153,17 +157,45 @@ struct ChatSnapshot: Equatable {
 
     // Loss of coverage is a source status. Only current evidence can
     // create a request. Reusing a previous alert here makes it self-sustaining.
-    static func sampled(local: [ChatRow]?, window: ChatSidebar.Sample, dismissed: Set<String>,
+    static func sampled(local: [ChatRow]?, catalog: [ChatRow]? = nil, window: ChatSidebar.Sample, dismissed: Set<String>,
                         sidebar: Bool, requests: Bool, controls: Bool,
                         questionsAvailable: Bool, privateTitles: Bool) -> ChatSnapshot {
         let connected = sidebar && window.state == .connected
         let visible = controls && window.controlsAvailable
-        let rows = merged(local: local ?? [], sidebar: connected ? window.rows : [], dismissed: dismissed)
+        // A verified UUID can be present on multiple surfaces. Keep local
+        // requests and turn IDs intact. Never infer a match from a title.
+        var combined = local ?? []
+        for chat in catalog ?? [] {
+            if let i = combined.firstIndex(where: { $0.id.lowercased() == chat.id }) {
+                if chat.running && combined[i].phase.finished && chat.timestamp > combined[i].timestamp {
+                    combined[i] = chat
+                }
+            } else {
+                combined.append(chat)
+            }
+        }
+        // Preserve Tempo's explicit sidebar states and request priority.
+        // A verified stop control can fill in a missing spinner for a chat.
+        var observed = connected ? window.rows : []
+        let generating = visible && window.prompts.contains(.thinking)
+        if connected && generating {
+            for link in window.generating {
+                if let i = combined.firstIndex(where: { $0.id.lowercased() == link.id }) {
+                    if !combined[i].phase.live { combined[i].phase = .thinking }
+                } else if let i = observed.firstIndex(where: { $0.linkedID == link.id }) {
+                    if !observed[i].phase.live { observed[i].phase = .thinking }
+                } else {
+                    observed.append(ChatRow(source: .sidebar, id: link.id, title: "ChatGPT",
+                        phase: .thinking, timestamp: 0, turn: "", link: link))
+                }
+            }
+        }
+        let rows = merged(local: combined, sidebar: observed, dismissed: dismissed)
         let limited = local == nil || (requests && !questionsAvailable) ||
             (controls && !visible) || (sidebar && !connected)
         return ChatSnapshot(rows: visible && !window.prompts.isEmpty ? including(prompts: window.prompts, in: rows) : rows,
-            localAvailable: local != nil, sidebar: sidebar ? window.state : .off,
-            requestsAvailable: questionsAvailable, controlsAvailable: visible,
+            localAvailable: local != nil, catalogAvailable: catalog != nil, sidebar: sidebar ? window.state : .off,
+            requestsAvailable: questionsAvailable, controlsAvailable: visible, generationVisible: generating,
             limited: limited, privateTitles: privateTitles)
     }
 
@@ -174,7 +206,9 @@ struct ChatSnapshot: Equatable {
             // each surface currently exposes only one matching row.
             if let verified = item.linkedID, let match = local.firstIndex(where: { $0.id.lowercased() == verified }) {
                 let prior = result[match]
-                if item.phase == .thinking && prior.phase.finished && item.timestamp > prior.timestamp {
+                if prior.source == .catalog && (item.phase.needsYou || (item.running && !prior.phase.live)) {
+                    result[match].phase = item.phase
+                } else if item.phase == .thinking && prior.phase.finished && item.timestamp > prior.timestamp {
                     // A new turn can reach the sidebar before local history. The
                     // first observation stays fixed across polls, so a subsequent
                     // completion wins even if the spinner is still cached.
@@ -197,8 +231,7 @@ struct ChatSnapshot: Equatable {
             // A sidebar timestamp is when we first *saw* the row. Opening
             // the sidebar must not displace a running chat we can open.
             if row.running {
-                let linked = row.source == .sidebar ? row.link != nil :
-                    row.source == .local && UUID(uuidString: row.id) != nil
+                let linked = row.destination != nil
                 return linked ? 3 : 4
             }
             return 5
@@ -408,6 +441,7 @@ final class LocalTurns {
 final class ChatMonitor {
     private let worker = DispatchQueue(label: "com.kirbybach.dockping.chat", qos: .utility)
     private let turns = LocalTurns()
+    private let catalog = ChatCatalog()
     private var timer: Timer?
     private var process: pid_t?
     private var useSidebar = false
@@ -537,17 +571,18 @@ final class ChatMonitor {
             last > 0 && Self.canReuseWindow(age:stamp-last, hidden:!visible, observing:windowSignals != nil,
                                             changed:dirty, manual:manual, pending:snapshot.needsAttention)
         }
-        let skipControls = controls && snapshot.controlsAvailable && quiet(lastControlsRead) &&
+        let skipControls = controls && !snapshot.generationVisible && snapshot.controlsAvailable && quiet(lastControlsRead) &&
             !snapshot.rows.contains { $0.source == .window }
-        let skipSidebar = enabled && snapshot.sidebar == .connected &&
+        let skipSidebar = enabled && !snapshot.generationVisible && snapshot.sidebar == .connected &&
             (quiet(lastSidebarRead) || (!dirty && !Self.needsSidebarScan(age:stamp-lastSidebarRead,
                 foreground:NSRunningApplication(processIdentifier:pid)?.isActive == true,
                 manual:manual, pending:snapshot.needsAttention)))
         let cached = skipSidebar ? Array(previousSidebar.values) : []
-        worker.async { [weak self, turns] in
+        worker.async { [weak self, turns, catalog] in
             let now = Date().timeIntervalSince1970
             var available = false
             let local = turns.read(at: now, detectRequests: requests, requestsAvailable: &available, titles: !hide)
+            let catalogRows = catalog.read(at: now, titles: !hide)
             let questionCheck = available
             let canReuse = (skipSidebar || skipControls) && LiveDockRow.permitted &&
                 local?.contains(where: { $0.phase.needsYou }) == false
@@ -583,7 +618,7 @@ final class ChatMonitor {
                 self.previousSidebar = current
                 var sample = sidebar
                 sample.rows = Array(current.values)
-                self.publish(ChatSnapshot.sampled(local: local, window: sample, dismissed: self.dismissed,
+                self.publish(ChatSnapshot.sampled(local: local, catalog: catalogRows, window: sample, dismissed: self.dismissed,
                     sidebar: enabled, requests: requests, controls: controls,
                     questionsAvailable: questionCheck, privateTitles: hide))
                 if self.refreshRequested { self.refresh() }

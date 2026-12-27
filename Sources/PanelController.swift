@@ -7,6 +7,11 @@ final class DockPanel: NSObject {
     var onOpen: ((ChatRow?) -> Void)?
     var onList: (() -> Void)?
     var onSettings: (() -> Void)?
+    // Deliver the same show/hide events as Tempo, including short Dock reveals.
+    var onVisibility: ((Bool) -> Void)? {
+        get { view.onVisibility }
+        set { view.onVisibility = newValue }
+    }
     func refreshAccess() {
         if followRequested { refresh() }
     }

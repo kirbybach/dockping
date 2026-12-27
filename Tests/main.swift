@@ -197,6 +197,7 @@ private func checkPrivacyDefaults() {
 
 checkPrivacyDefaults()
 try checkLocalTurns()
+try checkChatCatalog()
 print("SQLite fixtures, privacy toggles and schema changes passed")
 checkChatAttention()
 checkOverlappingRequests()
