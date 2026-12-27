@@ -1,19 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>DockPing</string>
-    <key>CFBundleDisplayName</key><string>DockPing</string>
-    <key>CFBundleExecutable</key><string>DockPing</string>
-    <key>CFBundleIdentifier</key><string>com.kirbybach.DockPing</string>
-    <key>CFBundleIconFile</key><string>DockPing.icns</string>
-    <key>CFBundleDevelopmentRegion</key><string>en</string>
-    <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.1.11</string>
-    <key>CFBundleVersion</key><string>14</string>
-    <key>LSMinimumSystemVersion</key><string>14.0</string>
-    <key>LSUIElement</key><true/>
-    <key>LSMultipleInstancesProhibited</key><true/>
-    <key>NSHighResolutionCapable</key><true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>DockPing</string>
+	<key>CFBundleExecutable</key>
+	<string>DockPing</string>
+	<key>CFBundleIconFile</key>
+	<string>DockPing.icns</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.kirbybach.DockPing</string>
+	<key>CFBundleName</key>
+	<string>DockPing</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.12</string>
+	<key>CFBundleVersion</key>
+	<string>15</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSMultipleInstancesProhibited</key>
+	<true/>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
 </dict>
 </plist>
