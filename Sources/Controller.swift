@@ -199,7 +199,6 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
           NSWorkspace.shared.openApplication(at: appURL, configuration: .init())
           return
         }
-        self.attention.didOpen(row)
         self.receive(self.chats.snapshot)
       }
     }
