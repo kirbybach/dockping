@@ -107,14 +107,14 @@ h1 em,.outro em{position:relative;display:inline-block;white-space:nowrap;font:i
 .clouds.near{animation-duration:72s}
 @keyframes drift{from{transform:translateX(-1460px)}to{transform:translateX(0)}}
 /* Swifts keep their natural proportions as the landscape stretches. */
-.sky{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;color:#223f50}
+.sky{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;color:#3c5a69}
 .passage{position:absolute;inset:0 -170px;animation:cross 28s linear -8s infinite}
 .swifts{--clearance:0px;position:absolute;width:clamp(112px,12vw,176px);height:100%;animation:valley 28s ease-in-out -8s infinite}
 .swift{position:absolute;top:0;fill:currentColor;overflow:visible;animation:bird-course var(--course) ease-in-out var(--offset) infinite}
-.swift:nth-child(1){width:32%;left:68%;margin-top:2%;--course:6.7s;--offset:-1.4s}
-.swift:nth-child(2){width:26%;left:28%;margin-top:15%;--course:5.3s;--offset:-3.1s;opacity:.8}
-.swift:nth-child(3){width:21%;left:-4%;margin-top:0%;--course:7.9s;--offset:-.5s;opacity:.65}
-.swift .far-wing{fill:#385767}
+.swift:nth-child(1){width:27%;left:68%;margin-top:2%;--course:6.7s;--offset:-1.4s;opacity:.71}
+.swift:nth-child(2){width:22%;left:28%;margin-top:12%;--course:5.3s;--offset:-3.1s;opacity:.57}
+.swift:nth-child(3){width:18%;left:-4%;margin-top:0%;--course:7.9s;--offset:-.5s;opacity:.47}
+.swift .far-wing{fill:#536e7b}
 @keyframes bird-course{
   0%,100%{transform:translate(0,0) rotate(-4deg)}
   32%{transform:translate(5px,-8px) rotate(-10deg)}
@@ -122,11 +122,11 @@ h1 em,.outro em{position:relative;display:inline-block;white-space:nowrap;font:i
 }
 @keyframes cross{from{transform:translateX(0)}to{transform:translateX(100%)}}
 @keyframes valley{
-  0%,100%{transform:translateY(max(var(--clearance),17%))}
-  23%{transform:translateY(max(var(--clearance),26%))}
-  42%{transform:translateY(max(var(--clearance),43%))}
-  56%{transform:translateY(max(var(--clearance),42%))}
-  80%{transform:translateY(max(var(--clearance),23%))}
+  0%,100%{transform:translateY(max(var(--clearance),12%))}
+  23%{transform:translateY(max(var(--clearance),23%))}
+  42%{transform:translateY(max(var(--clearance),34%))}
+  56%{transform:translateY(max(var(--clearance),34%))}
+  80%{transform:translateY(max(var(--clearance),21%))}
 }
 @media(min-width:1025px) and (min-height:731px){
   .swifts{--clearance:clamp(0px,calc(295px - 17svh),172px)}
@@ -459,24 +459,24 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <rect width="1460" height="480" filter="url(#grain)" opacity=".13" style="mix-blend-mode:soft-light"/>
 </svg>
 <div class="sky" aria-hidden="true"><div class="passage"><div class="swifts">
-<svg class="swift" viewBox="-34 -34 68 68">
+<svg class="swift" viewBox="-38 -38 76 76">
 <g class="flight-pose">
 <path class="far-wing" d="M1 -2Q-4 -9 2 -13Q9 -16 17 -18Q9 -11 5 -5L-4 2Z"/>
-<path class="bird-body" d="M-16 -1L-9 -4Q-2 -6 4 -4Q7 -6 10 -5Q12 -4 13 -2L16 -.7L13 0Q10 4 2 4L-10 4L-17 7L-12 1Z"/>
+<path class="bird-body" d="M-18 -1L-10 -2Q-4 -3.4 3 -2.6Q6 -4 9 -3.2Q11 -2.7 11.5 -1L14 -.5L11.5 .1Q10 1.6 5 2.2Q-1 2.8 -9 2L-18 4L-13 .7Z"/>
 <path class="near-wing" d="M2 -2Q-8 -3 -15 3Q-22 9 -27 20Q-19 14 -12 11Q-8 9 -5 4L3 2Z"/>
 </g>
 </svg>
-<svg class="swift" viewBox="-34 -34 68 68">
+<svg class="swift" viewBox="-38 -38 76 76">
 <g class="flight-pose">
 <path class="far-wing" d="M1 -2Q-4 -9 2 -13Q9 -16 17 -18Q9 -11 5 -5L-4 2Z"/>
-<path class="bird-body" d="M-16 -1L-9 -4Q-2 -6 4 -4Q7 -6 10 -5Q12 -4 13 -2L16 -.7L13 0Q10 4 2 4L-10 4L-17 7L-12 1Z"/>
+<path class="bird-body" d="M-18 -1L-10 -2Q-4 -3.4 3 -2.6Q6 -4 9 -3.2Q11 -2.7 11.5 -1L14 -.5L11.5 .1Q10 1.6 5 2.2Q-1 2.8 -9 2L-18 4L-13 .7Z"/>
 <path class="near-wing" d="M2 -2Q-8 -3 -15 3Q-22 9 -27 20Q-19 14 -12 11Q-8 9 -5 4L3 2Z"/>
 </g>
 </svg>
-<svg class="swift" viewBox="-34 -34 68 68">
+<svg class="swift" viewBox="-38 -38 76 76">
 <g class="flight-pose">
 <path class="far-wing" d="M1 -2Q-4 -9 2 -13Q9 -16 17 -18Q9 -11 5 -5L-4 2Z"/>
-<path class="bird-body" d="M-16 -1L-9 -4Q-2 -6 4 -4Q7 -6 10 -5Q12 -4 13 -2L16 -.7L13 0Q10 4 2 4L-10 4L-17 7L-12 1Z"/>
+<path class="bird-body" d="M-18 -1L-10 -2Q-4 -3.4 3 -2.6Q6 -4 9 -3.2Q11 -2.7 11.5 -1L14 -.5L11.5 .1Q10 1.6 5 2.2Q-1 2.8 -9 2L-18 4L-13 .7Z"/>
 <path class="near-wing" d="M2 -2Q-8 -3 -15 3Q-22 9 -27 20Q-19 14 -12 11Q-8 9 -5 4L3 2Z"/>
 </g>
 </svg>
@@ -1059,19 +1059,19 @@ function animateSwifts() {
   };
   function wing(side, angle, wristAngle, yaw, roll){
     const inner = (x, span, offset=0) => [x,span*Math.cos(angle)-offset*Math.sin(angle),span*Math.sin(angle)+offset*Math.cos(angle)];
-    const elbow = inner(-3.5,10.5);
+    const elbow = inner(-2,11.5);
     const outer = (x, span, offset=0) => [
       x, elbow[1]+span*Math.cos(wristAngle)-offset*Math.sin(wristAngle),
       elbow[2]+span*Math.sin(wristAngle)+offset*Math.cos(wristAngle)
     ];
     const p = v => pt(v,side,yaw,roll);
-    // Broad shoulders, swept wrists, pointed primaries and a concave trailing edge.
-    return "M"+p([3,1,0])+
-      "C"+p(inner(3,4))+" "+p(inner(1,8))+" "+p(elbow)+
-      "C"+p(outer(-4.5,6))+" "+p(outer(-8,13))+" "+p(outer(-15,20))+
-      "Q"+p(outer(-11,12.5))+" "+p(outer(-11.5,7))+
-      "Q"+p(outer(-10,2))+" "+p(inner(-10,9))+
-      "Q"+p(inner(-7,4))+" "+p([-7,1,0])+"Z";
+    // Long swept wings, thin tapered primaries and a deeply scalloped trailing edge.
+    return "M"+p([2,1,0])+
+      "C"+p(inner(3,4))+" "+p(inner(1.25,9))+" "+p(elbow)+
+      "C"+p(outer(-4,7))+" "+p(outer(-9,16))+" "+p(outer(-17,23))+
+      "Q"+p(outer(-11.6,14))+" "+p(outer(-8.5,7))+
+      "Q"+p(outer(-6.5,2))+" "+p(inner(-6.8,10))+
+      "Q"+p(inner(-4.7,4))+" "+p([-4.8,1,0])+"Z";
   }
   function draw(time, still=false){
     for(const b of birds){
