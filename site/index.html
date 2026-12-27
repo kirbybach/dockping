@@ -50,8 +50,8 @@ h1 em{position:relative;display:inline-block;white-space:nowrap;font:italic 1.09
 .actions{gap:22px;flex-wrap:wrap}
 .cta{border-radius:14px;background:var(--ink);color:white;padding:15px 23px;gap:10px;font-size:16px;font-weight:570;letter-spacing:-.017em;box-shadow:0 3px 6px #142b361f,inset 0 2px 1px #ffffff26,inset 0 0 0 1px #10243350;transition:transform .15s,background .15s}
 .cta:hover{background:#304043;transform:translateY(-2px)}
-.requirements{margin-top:14px;font-size:13px;color:var(--soft);letter-spacing:-.004em}
-#preview{position:relative;margin-top:-136px;isolation:isolate;height:clamp(435px,54vh,570px);display:flex;justify-content:flex-end;align-items:center;flex-direction:column;padding:0 12px 27px;overflow:hidden}
+.requirements{padding:0 14px 22px;background:#0b2c32;color:#e8f3f0;text-align:center;font-size:13px;line-height:1.55;letter-spacing:-.004em;text-wrap:balance}
+#preview{position:relative;margin-top:-136px;isolation:isolate;height:clamp(435px,54vh,570px);display:flex;justify-content:flex-end;align-items:center;flex-direction:column;padding:0 12px 8px;overflow:hidden}
 #land{position:absolute;inset:0;width:100%;height:100%;z-index:-1;mask-image:linear-gradient(transparent,#000 22%)}
 #preview:before{content:"";position:absolute;inset:-2px 0 0;z-index:-2;background:linear-gradient(180deg,var(--paper),#e4f2f7 33%,#b8dced 59%,#e4dbb0 78%)}
 /* The widget is rendered by ChatSummary.drawSummary. Its two layers
@@ -88,7 +88,7 @@ h1 em{position:relative;display:inline-block;white-space:nowrap;font:italic 1.09
 .widget .tip{bottom:calc(100% + 11px)}
 .widget:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
 @media(hover:hover){.widget:hover .tip{opacity:1;transform:translate(-50%,0)}}
-.caption{gap:15px;color:white;position:relative;margin-top:28px;font-size:14px;font-weight:500;text-shadow:0 1px 4px #15262c55;min-height:29px}
+.caption{gap:15px;color:white;position:relative;margin-top:22px;font-size:14px;font-weight:500;text-shadow:0 1px 4px #15262c55;min-height:29px}
 .caption button{font-weight:550;color:inherit;min-height:40px;padding:0 4px}
 .caption button:hover{text-decoration:underline;text-underline-offset:3px}
 .caption i{height:14px;width:1px;background:#fff7}
@@ -144,9 +144,8 @@ h1 em{position:relative;display:inline-block;white-space:nowrap;font:italic 1.09
   .passage{inset:0}.swifts{left:19%;transform:translateY(max(30%,var(--clearance)))}
 }
 .requirements a{text-decoration:underline;text-underline-offset:3px}
-.requirements{line-height:1.6}
-.install-note{display:block;font-size:12px;text-wrap:balance}
-.install-note a{font-weight:550;white-space:nowrap}
+.install-note{display:block;color:#b6cdcf;font-size:12px;margin-top:2px}
+.install-note a{color:#e8f3f0;font-weight:550;white-space:nowrap}
 .faq code{overflow-wrap:anywhere}
 #preview:after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:#0b2c32;z-index:-1}
 body:has(dialog[open]){overflow:hidden}
@@ -222,7 +221,7 @@ footer{border-top:1px solid #d8deda;font-size:13px;line-height:1.5;color:var(--s
 @media(max-width:590px){
 header{padding:19px 20px}.brand{font-size:19px;gap:8px}.brand img{width:33px;height:33px}nav{gap:17px;font-size:13px}
 .hero{padding-top:32px}h1{font-size:clamp(38px,11vw,60px);line-height:1.04}.lede{font-size:17px;max-width:390px;margin:19px auto 23px;padding:0 7px}
-.cta{font-size:15px;padding:14px 20px}.requirements{font-size:12px}#preview{min-height:370px;margin-top:-110px;padding-bottom:23px}
+.cta{font-size:15px;padding:14px 20px}.requirements{font-size:12px}#preview{min-height:370px;margin-top:-110px;padding-bottom:6px}
 .stage{--unit:min(79px,15vw)}.tile.small{display:none}
 
 .caption{margin-top:21px;gap:10px;font-size:13px}
@@ -242,7 +241,7 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 </style>
 </head>
 <body>
-<noscript><style>.caption{display:none}#preview{padding-bottom:90px}.widget{pointer-events:none}</style></noscript>
+<noscript><style>.caption{display:none}#preview{padding-bottom:32px}.widget{pointer-events:none}</style></noscript>
 <div class="desktop">
 <header>
 <a class="brand" href="./" aria-label="DockPing home"><img class="mark" width="38" height="38" src="/mark.svg" alt="">DockPing</a>
@@ -253,8 +252,6 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <p class="lede">See which Codex chats need a reply or approval, right beside your Mac Dock. Click the alert to jump back in.</p>
 <div class="actions"><a class="cta" href="/DockPing-0.1.5-arm64.dmg" download aria-describedby="requirements">
 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M10 2v10m-4-4 4 4 4-4M3 13v3q0 1 1 1h12q1 0 1-1v-3"/></svg>Download for Mac</a></div>
-<p class="requirements" id="requirements">Free &amp; open source &nbsp;·&nbsp; Apple silicon &nbsp;·&nbsp; macOS 14+
-<span class="install-note">0.1.5 · Signed with Developer ID and notarized by Apple. <a href="#install">Install help</a></span></p>
 </div>
 <figure id="preview" aria-label="Interactive preview with fictional chats">
 <svg id="land" viewBox="0 0 1460 480" preserveAspectRatio="none" aria-hidden="true">
@@ -326,6 +323,8 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <figcaption class="caption"><button id="all" aria-haspopup="dialog"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"/></svg>Chats</button><i aria-hidden="true"></i>
 <button id="replay"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 2v4h4M2 6a6 6 0 1 1 .6 5"/></svg>Replay alert</button></figcaption>
 </figure>
+<p class="requirements" id="requirements">Free &amp; open source &nbsp;·&nbsp; Apple silicon &nbsp;·&nbsp; macOS 14+
+<span class="install-note">0.1.5 · Signed with Developer ID and notarized by Apple. <a href="#install">Install help</a></span></p>
 </div>
 <main>
 <dialog aria-labelledby="title" aria-describedby="demo">
