@@ -6,6 +6,7 @@ func runNativeChecks() {
     app.setActivationPolicy(.prohibited)
     app.finishLaunching()
     checkSettingsPanel()
+    checkFreshProfile()
     checkResizeSetup()
     let transient = ChatSummary(frame: .zero)
     var transitions = [Bool]()
@@ -35,6 +36,43 @@ private func checkSettingsPanel() {
         }
     }
     print("Welcome and Settings panel sizes, focus and Space behavior passed")
+}
+
+private func checkFreshProfile() {
+    MainActor.assumeIsolated {
+        let suite = "DockPing.fresh.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        require(defaults.data(forKey: Options.key) == nil, "Expected a new profile")
+        let model = Options(defaults: defaults)
+        model.refreshSizing(access: false)
+        let window = PreferencesWindow(model: model, welcome: true)
+        defer { window.panel.close() }
+        window.panel.contentView?.layoutSubtreeIfNeeded()
+        let initial = model.settings
+        require(!initial.enabled && !model.consent && !initial.accessibility && !initial.hideTitles,
+                "Welcome must wait for Start and explicit system access")
+        require(initial.sidebar && initial.questions && initial.controls, "Missing first-run checks")
+        model.settings.enabled = true
+        let started = Options(defaults: defaults)
+        let s = started.settings
+        require(s.enabled && s.questions && s.controls && s.sidebar && !s.hideTitles,
+                "Clean start lost activity checks on relaunch")
+        let id = UUID().uuidString
+        let active = sampleRow("Test", .recent, id)
+        let signal = ChatLink(active.destination)!
+        let sample = ChatSnapshot.sampled(local: [active], window: .init(state: .connected,
+            rows: [], prompts: [.thinking], controlsAvailable: true, generating: [signal]),
+            dismissed: [], sidebar: s.sidebar, requests: s.questions, controls: s.controls,
+            questionsAvailable: true, privateTitles: s.hideTitles)
+        require(sample.direct?.destination == active.destination && sample.detail == "Thinking",
+                "Default preferences failed to identify a selected chat with a Stop control")
+        started.settings.sidebar = false
+        started.settings.questions = false
+        let saved = Options(defaults: defaults).settings
+        require(!saved.sidebar && !saved.questions && saved.controls, "Reopening overwrote opt-outs")
+    }
+    print("Fresh profile, start, relaunch, selected chat detection and saved opt-outs passed")
 }
 
 private func checkResizeSetup() {
@@ -220,6 +258,21 @@ private func checkHeadlineClick() {
     button.mouseDown(with:pointer(.leftMouseDown))
     button.mouseUp(with:pointer(.leftMouseUp,outside:true))
     require(opened.count == count && lists == 1, "Option-click or cancelled press triggered navigation")
+    var cycle = ChatAttention()
+    let queue = ChatSnapshot(rows: [running, row(other, .thinking)])
+    view.snapshot = cycle.presentation(queue)
+    view.onOpen = { [weak view] target in
+        guard let target else { return }
+        opened.append(target.destination)
+        cycle.didOpen(target)
+        view?.snapshot = cycle.presentation(queue)
+    }
+    button.mouseDown(with:pointer(.leftMouseDown))
+    button.mouseUp(with:pointer(.leftMouseUp))
+    require(opened.last == running.destination && view.snapshot.direct == queue.rows.last,
+            "Click did not advance to the other running chat")
+    require(button.accessibilityPerformPress() && opened.last == queue.rows.last?.destination &&
+            view.snapshot.direct == running, "VoiceOver did not open the next chat and wrap")
     print("Headline click, status changes during press, Option-click, unknown link and VoiceOver passed")
 }
 

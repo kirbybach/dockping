@@ -20,7 +20,7 @@ If live sizing needs permission again, open the bird menu and select **Settings 
 
 To verify the disk image, run `shasum -a 256 DockPing-0.1.10-arm64.dmg` and compare the result with the published SHA-256 digest.
 
-`93acdef53f8eb057e6cd59706329ab549475e2b71ce56e08df23c9c3bb53d82f`
+`8013119707b21eb9520e25dcfa59da5904a2635dababd85a12400bd68de3ef7e`
 
 ## Build from source
 
@@ -40,7 +40,7 @@ In 0.1.4 and later, choose **Check for Updates** from the bird menu or enable **
 
 ## How it works
 
-- **Click** the widget to return to the displayed chat. When DockPing cannot verify the destination it opens the desktop app. It never chooses a conversation by title.
+- **Click** to open the displayed chat. The widget then shows the next waiting or running chat. If none are active, clicks cycle through recent chats. Opening a chat leaves its requests pending until you respond. When DockPing cannot verify the destination it opens the desktop app. It never chooses a conversation by title.
 - **Option-click** for the list. Requests come first. The menu bar counts identified requests even when the Dock hides. A single orange question mark indicates an unconfirmed request. If a source goes offline, the menu shows the loss of coverage and the widget clears any request it can no longer detect.
 - **Right-click** for settings. Pick a side, turn on requests-only mode or disable the bounce. Only new requests bounce while visible. Reduce Motion disables the bounce. A side Dock or a crowded screen can leave only the menu bar available.
 - **Next Request** cycles through waiting conversations. The optional shortcut is Control + Option + Command + Return. If it is taken, use the menu.

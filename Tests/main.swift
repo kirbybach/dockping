@@ -168,13 +168,14 @@ print("Status, sidebar labels, prompt controls and validated navigation passed")
 private func checkPrivacyDefaults() {
     var settings = Settings()
     require(!settings.enabled && !settings.hideTitles && !settings.usage && !settings.shortcut &&
-            !settings.sidebar && settings.controls && !settings.accessibility && !settings.questions,
+            settings.sidebar && settings.controls && !settings.accessibility && settings.questions,
             "New profiles should show titles and check prompts once monitoring and access are enabled")
     settings.controls = false
     settings.hideTitles = true
     settings.enabled = true
     settings.left = true
-    settings.sidebar = true
+    settings.sidebar = false
+    settings.questions = false
     settings.quiet = true
     let data = try! JSONEncoder().encode(settings)
     let restored = try! JSONDecoder().decode(Settings.self, from: data)

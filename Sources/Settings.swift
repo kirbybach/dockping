@@ -127,7 +127,7 @@ struct Preferences: View {
     Button("Open Accessibility Settings…") { openAccessibility() }
   }
   var body: some View {
-    VStack(spacing: 16) {
+    VStack(spacing: welcome ? 12 : 16) {
       if welcome && model.settings.enabled {
         ResizeSetup(model: model, complete: complete)
       } else if welcome {
@@ -145,7 +145,7 @@ struct Preferences: View {
                 ? "Click to open the sample request" : "Working again  ·  Try another alert"
             )
             .font(.callout).foregroundStyle(.white.opacity(0.85))
-          }.frame(maxWidth: .infinity).padding(.vertical, 24)
+          }.frame(maxWidth: .infinity).padding(.vertical, 16)
             .background(
               LinearGradient(
                 colors: [Color(rgb: 0x304f60), Color(rgb: 0x10222a)], startPoint: .topLeading,
@@ -153,18 +153,19 @@ struct Preferences: View {
         }.buttonStyle(.plain)
         VStack(alignment: .leading, spacing: 12) {
           Label(
-            "Click to open a chat. Option-click for the list.", systemImage: "cursorarrow.click")
+            "Click to open a chat and show the next. Option-click for the list.", systemImage: "cursorarrow.click")
           Label {
             Text("Look for the bird in your menu bar when the Dock hides.")
           } icon: {
             Image(nsImage: PingMark.menuImage(enabled: true, waiting: false))
           }
-          Label("Review and answer every request in ChatGPT.", systemImage: "hand.raised")
         }.frame(maxWidth: .infinity, alignment: .leading)
         VStack(alignment: .leading, spacing: 6) {
           Toggle("Hide chat titles", isOn: $model.settings.hideTitles)
+          Toggle("Detect structured questions", isOn: $model.settings.questions)
           Toggle("Check visible prompt buttons", isOn: $model.settings.controls)
-          Text("DockPing reads local ChatGPT and Codex activity. With Accessibility access, it can also spot approval, reply and stop-generating buttons in ChatGPT.")
+          Toggle("Check visible sidebar activity and selection", isOn: $model.settings.sidebar)
+          Text("DockPing checks activity and unanswered question IDs on this Mac. Button and sidebar checks need Accessibility access. You reply in ChatGPT.")
             .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }.frame(maxWidth: .infinity, alignment: .leading)
         HStack {
@@ -314,8 +315,8 @@ private struct ResizeSetup: View {
           } else {
             Text("Choose **Enable Live Resizing**, then turn on **DockPing** in System Settings. macOS requires Accessibility access to measure the Dock.")
           }
-          Text(model.settings.controls
-            ? "Prompt checks use the same permission. Without access, local status still works."
+          Text(model.settings.controls || model.settings.sidebar
+            ? "Button and sidebar checks use this permission. Local status works without it."
             : "If you skip this step, DockPing estimates the Dock size.")
             .font(.callout).foregroundStyle(.secondary)
         }

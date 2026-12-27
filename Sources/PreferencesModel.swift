@@ -4,9 +4,9 @@ struct Settings: Codable, Equatable {
   var quiet = false
   var hideTitles = false
   var accessibility = false
-  var sidebar = false
+  var sidebar = true
   var controls = true
-  var questions = false
+  var questions = true
   var bounce = true
   var shortcut = false
   var usage = false

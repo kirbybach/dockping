@@ -1,27 +1,6 @@
 import AppKit
 import Carbon
 
-/// The menu and the shortcut cycle through the same actionable conversations.
-/// A hint without a verified link can open ChatGPT, never a guessed chat.
-struct RequestNavigator {
-    private var last: String?
-
-    mutating func next(in snapshot: ChatSnapshot) -> ChatRow? {
-        let available = snapshot.requests.filter { $0.destination != nil }
-        guard !available.isEmpty else {
-            last = nil
-            return snapshot.rows.first { $0.phase.needsYou }
-        }
-        let index = available.firstIndex { $0.identity == last }.map { ($0 + 1) % available.count } ?? 0
-        last = available[index].identity
-        return available[index]
-    }
-
-    mutating func reconcile(_ snapshot: ChatSnapshot) {
-        if !snapshot.requests.contains(where: { $0.identity == last }) { last = nil }
-    }
-}
-
 /// Register a single system shortcut without monitoring typed keys.
 final class RequestShortcut {
     static let label = "⌃⌥⌘↩"

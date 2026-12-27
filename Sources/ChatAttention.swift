@@ -11,7 +11,9 @@ struct ChatAttention {
 
         init(_ row: ChatRow) {
             id = row.source == .local ? row.id.lowercased() : row.linkedID
-            turn = row.source == .local ? row.turn : nil
+            // For idle catalog entries the update stamp distinguishes new activity.
+            let trackTurn = row.source == .local || (row.source == .catalog && !row.phase.live)
+            turn = trackTurn ? row.turn : nil
             phase = row.phase
             calls = row.phase == .input ? row.pendingIDs : []
         }
@@ -31,15 +33,44 @@ struct ChatAttention {
     // A new question can replace the last one between samples without changing phase.
     private var presented = [Request]()
     private var focus: Request?
+    // A second request in the same sample should wait for a click.
+    private var lastRequests = [Request]()
 
-    /// Only the widget changes focus. Menus and the keyboard shortcut retain
-    /// priority order. Never put an unidentified hint ahead of a verified chat.
-    func presentation(_ snapshot: ChatSnapshot) -> ChatSnapshot {
-        let confirmed = snapshot.requests
-        guard confirmed.count > 1 else { return snapshot }
-        let fresh = confirmed.first { row in !presented.contains { $0.covers(Request(row)) } }
-        let current = confirmed.first { row in focus?.sameConversation(Request(row)) == true }
-        guard let choice = fresh ?? current, choice != snapshot.rows.first else { return snapshot }
+    // Kept only for the current session. Never retain titles or reorder the menu.
+    private var opened = [Request]()
+
+    mutating func didOpen(_ row: ChatRow) {
+        guard row.destination != nil else { return }
+        let visit = Request(row)
+        opened.removeAll { $0.id == visit.id }
+        opened.append(visit)
+    }
+
+    /// Unopened chats win in normal priority order. Once all have been
+    /// opened, rotate back to the least recently opened conversation.
+    mutating func presentation(_ snapshot: ChatSnapshot, requestsOnly: Bool = false) -> ChatSnapshot {
+        let linked = snapshot.rows.filter { $0.destination != nil }
+        let live = linked.filter { $0.request || $0.running }
+        let candidates = requestsOnly ? linked.filter(\.request) : (live.isEmpty ? linked : live)
+        let rows = Dictionary(linked.map { (Request($0).id, $0) }, uniquingKeysWith: { first, _ in first })
+        opened.removeAll { visit in
+            guard let row = rows[visit.id] else { return true }
+            // Opening an unread ChatGPT reply can immediately clear its unread flag.
+            if visit.phase == .unread && row.phase == .recent { return false }
+            let next = Request(row)
+            return !visit.sameConversation(next) || !next.calls.isSubset(of: visit.calls)
+        }
+        // Never substitute a guessed destination for an anonymous headline.
+        guard snapshot.direct != nil, candidates.count > 1 else { return snapshot }
+        let visited = Set(opened.map(\.id))
+        let pending = candidates.filter { !visited.contains(Request($0).id) }
+        let requests = pending.filter(\.request)
+        let fresh = requests.first { row in !lastRequests.contains { $0.covers(Request(row)) } }
+        let current = requests.first { row in focus?.sameConversation(Request(row)) == true }
+        let eligible = Set(candidates.map { Request($0).id })
+        let oldest = opened.first { eligible.contains($0.id) }.flatMap { rows[$0.id] }
+        guard let choice = fresh ?? current ?? pending.first ?? oldest,
+              choice != snapshot.rows.first else { return snapshot }
         var result = snapshot
         result.rows.removeAll { $0.identity == choice.identity }
         result.rows.insert(choice, at: 0)
@@ -62,9 +93,13 @@ struct ChatAttention {
             hidden.phase = .input
             live.append(Request(hidden))
         }
+        lastRequests = live
+        presented.removeAll { old in
+            // A degraded sidebar must not retain stale IDs from healthy local turns.
+            if snapshot.limited && (old.turn == nil || !snapshot.localAvailable) { return false }
+            return !live.contains { old.sameConversation($0) || ($0.id == nil && $0.phase == old.phase) }
+        }
         guard let row = snapshot.rows.first, row.phase.needsYou else {
-            if !snapshot.limited { presented.removeAll() }
-            else if snapshot.localAvailable { presented.removeAll { $0.turn != nil } }
             focus = nil
             dismiss(at: now, reduced: reduced)
             return false
@@ -76,11 +111,6 @@ struct ChatAttention {
         // An anonymous window hint may be the same approval just seen via
         // SQLite. Keep its known identity while the hint is the only evidence.
         let hintCopy = previous?.phase == next.phase && (previous?.id == nil || next.id == nil)
-        presented.removeAll { old in
-            // A degraded sidebar must not retain stale IDs from healthy local turns.
-            if snapshot.limited && (old.turn == nil || !snapshot.localAvailable) { return false }
-            return !live.contains { old.sameConversation($0) || ($0.id == nil && $0.phase == old.phase) }
-        }
         let repeatRequest = presented.contains { $0.covers(next) } || hintCopy
         if next.id != nil || !hintCopy {
             presented.removeAll { $0.sameConversation(next) }

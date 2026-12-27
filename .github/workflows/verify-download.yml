@@ -38,3 +38,36 @@ jobs:
           Tools/verify-release.sh "$app"
           xcrun stapler validate "$app"
           spctl --assess --type execute --verbose=4 "$app"
+          # Install into a clean user Applications directory on this disposable runner.
+          installed="$HOME/Applications/DockPing.app"
+          test ! -e "$installed"
+          if defaults read com.kirbybach.DockPing DockPingSettings >/dev/null 2>&1; then
+            echo "The test account already has DockPing settings" >&2
+            exit 1
+          fi
+          mkdir -p "$HOME/Applications"
+          ditto "$app" "$installed"
+          diff -qr "$app" "$installed"
+          hdiutil detach "$volume"
+          trap - EXIT
+          Tools/verify-release.sh "$installed"
+          open "$installed"
+          for i in {1..30}; do
+            if pgrep -x DockPing >/dev/null; then break; fi
+            sleep 1
+          done
+          sleep 3
+          pgrep -x DockPing
+          xcrun swift -e '
+            import AppKit
+            let apps = NSRunningApplication.runningApplications(withBundleIdentifier: "com.kirbybach.DockPing")
+            guard apps.count == 1, let app = apps.first, app.isFinishedLaunching, !app.isTerminated,
+                  app.bundleURL?.standardizedFileURL.path == NSHomeDirectory() + "/Applications/DockPing.app"
+            else { fatalError("Fresh install failed to launch") }
+            print("Fresh install launched from Applications with a clean profile")
+            app.terminate()
+          '
+          if defaults read com.kirbybach.DockPing DockPingSettings >/dev/null 2>&1; then
+            echo "First launch persisted settings before Start" >&2
+            exit 1
+          fi

@@ -37,7 +37,6 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private let panel = DockPanel()
   private let workspace = NSWorkspace.shared
   private let shortcut = RequestShortcut()
-  private var navigator = RequestNavigator()
   private var attention = ChatAttention()
   private var current = ChatSnapshot()
   private var status: NSStatusItem!
@@ -55,7 +54,7 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     menu.delegate = self
     status.menu = menu
     updates.start()
-    panel.onOpen = { [weak self] row in self?.openDisplayedChat(row?.destination) }
+    panel.onOpen = { [weak self] row in self?.openDisplayedChat(row) }
     panel.onSettings = { [weak self] in self?.preferences() }
     panel.onList = { [weak self] in self?.showChats() }
     chats.changed = { [weak self] snapshot in self?.receive(snapshot) }
@@ -112,7 +111,6 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     if next != pid {
       pid = next
       attention = ChatAttention()
-      navigator = RequestNavigator()
       current = ChatSnapshot()
     }
     let s = options
@@ -128,12 +126,12 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         ? "Monitoring paused"
         : pid == nil ? "Open ChatGPT to begin" : "Click for a chat · Option-click for the list"
     }
+    current = attention.presentation(chats.snapshot, requestsOnly: s.quiet)
     render()
   }
 
   private func receive(_ snapshot: ChatSnapshot) {
-    navigator.reconcile(snapshot)
-    current = attention.presentation(snapshot)
+    current = attention.presentation(snapshot, requestsOnly: options.quiet)
     let alert = attention.observe(
       current, at: CACurrentMediaTime(), visible: panel.isVisible,
       reduced: workspace.accessibilityDisplayShouldReduceMotion)
@@ -169,8 +167,10 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
 
   private func nextRequest() {
-    if let row = navigator.next(in: chats.snapshot) {
-      openDisplayedChat(row.destination)
+    let requests = attention.presentation(chats.snapshot, requestsOnly: true)
+    if let row = requests.requests.first(where: { $0.destination != nil })
+      ?? requests.rows.first(where: { $0.phase.needsYou }) {
+      openDisplayedChat(row)
     } else {
       NSSound.beep()
     }
@@ -179,12 +179,12 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let current = row.flatMap { selected in
       chats.snapshot.rows.first { $0.identity == selected.identity }
     }
-    openDisplayedChat(current?.destination)
+    openDisplayedChat(current)
   }
 
-  private func openDisplayedChat(_ link: URL?) {
+  private func openDisplayedChat(_ row: ChatRow?) {
     guard let appURL = workspace.urlForApplication(withBundleIdentifier: chatAppID) else { return }
-    guard let link else {
+    guard let row, let link = row.destination else {
       NSWorkspace.shared.openApplication(at: appURL, configuration: .init())
       return
     }
@@ -192,11 +192,15 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // it to a browser or an unrelated handler for the custom scheme.
     let config = NSWorkspace.OpenConfiguration()
     config.activates = true
-    workspace.open([link], withApplicationAt: appURL, configuration: config) { _, error in
-      if error != nil {
-        DispatchQueue.main.async {
+    workspace.open([link], withApplicationAt: appURL, configuration: config) { [weak self, pid] app, error in
+      DispatchQueue.main.async {
+        guard let self, self.pid == pid else { return }
+        if error != nil || app == nil {
           NSWorkspace.shared.openApplication(at: appURL, configuration: .init())
+          return
         }
+        self.attention.didOpen(row)
+        self.receive(self.chats.snapshot)
       }
     }
   }
