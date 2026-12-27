@@ -4,14 +4,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ $(uname -m) == arm64 ]] || { echo "Requires an Apple silicon Mac" >&2; exit 1; }
-git diff --quiet HEAD -- Info.plist build.sh test.sh Sources Tests Tools/Icon.swift || {
+git diff --quiet HEAD -- Info.plist build.sh test.sh Sources Tests Tools/Icon.swift Tools/Installer.swift Tools/installer.py || {
     echo 'Commit changes to app sources before packaging.' >&2; exit 1
 }
 mkdir -p build
 dest="$PWD/build"
 tmp=$(mktemp -d "$dest/preview.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
-git archive HEAD Info.plist build.sh test.sh Sources Tests Tools/Icon.swift | tar -x -C "$tmp"
+git archive HEAD Info.plist build.sh test.sh Sources Tests Tools/Icon.swift Tools/Installer.swift Tools/installer.py | tar -x -C "$tmp"
 cd "$tmp"
 ./test.sh
 ./test.sh --native
@@ -25,4 +25,7 @@ codesign --verify --deep --strict --verbose=2 verify/DockPing.app
 cmp DockPing.app/Contents/MacOS/DockPing verify/DockPing.app/Contents/MacOS/DockPing
 lipo -verify_arch arm64 verify/DockPing.app/Contents/MacOS/DockPing
 shasum -a 256 "$out" | tee "$out.sha256"
-mv "$out" "$out.sha256" "$dest/"
+dmg="${out%.zip}.dmg"
+python3 ../Tools/installer.py verify/DockPing.app "$dmg"
+shasum -a 256 "$dmg" | tee "$dmg.sha256"
+mv "$out" "$out.sha256" "$dmg" "$dmg.sha256" "$dest/"

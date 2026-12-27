@@ -8,15 +8,15 @@ See which Codex chat needs you, right beside your Mac Dock. Click the widget to 
 
 ## Download for Mac
 
-[DockPing 0.1.2 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.2-preview-arm64.zip) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.2-preview-arm64.zip.sha256)
+[DockPing 0.1.3 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.3-preview-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.3-preview-arm64.dmg.sha256)
 
-This preview requires macOS 14 or later and the ChatGPT desktop app with Codex. Unzip the download, move DockPing.app to Applications, open it and choose **Start DockPing**. Quit any earlier version before replacing it.
+This preview requires macOS 14 or later and the ChatGPT desktop app with Codex. Open the DMG, drag DockPing onto Applications, eject the disk image, open DockPing from Applications and choose **Start DockPing**. Quit any earlier version before replacing it.
 
-The preview uses an ad hoc signature. Apple has not notarized it, so macOS may block the first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445) and only open apps you trust. To check this specific archive, compare the result of `shasum -a 256 DockPing-0.1.2-preview-arm64.zip` with the following value.
+The preview uses an ad hoc signature. Apple has not notarized it, so macOS may block the first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445) and only open apps you trust. To check this specific archive, compare the result of `shasum -a 256 DockPing-0.1.3-preview-arm64.dmg` with the following value.
 
-`aae2cedd1abf0d7981c56ae97677f8759412ffa177d321ac3387e97dde38f1ca`
+`72e142f8aab04ae3362e2d457ea70538aad97e3b72d76c8e06e031a30454fe97`
 
-This update restores divider drag tracking, follows app launches and brings Settings to the active desktop. Right-click the widget to check the sizing mode. To measure the Dock directly, enable **Settings → Widget → Follow live Dock resizing** and grant DockPing Accessibility access. Without it, placement is estimated.
+This version adds adjustable Dock spacing and widget width, a new bird icon and a drag-to-install disk image. Right-click the widget to check the sizing mode. To measure the Dock directly, enable **Settings → Widget → Follow live Dock resizing** and grant DockPing Accessibility access. Without it, placement is estimated.
 
 ## Build from source
 

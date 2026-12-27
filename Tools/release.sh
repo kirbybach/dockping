@@ -19,4 +19,16 @@ codesign --verify --deep --strict DockPing.app
 spctl --assess --type execute --verbose=2 DockPing.app
 ditto -c -k --keepParent DockPing.app "$out"
 shasum -a 256 "$out" > "$out.sha256"
-echo "Candidate: build/$out. Verify a fresh download on another Mac before publishing."
+dmg="${out%.zip}.dmg"
+python3 ../Tools/installer.py DockPing.app "$dmg"
+identity=$(security find-identity -v -p codesigning | awk -v requested="${DOCKPING_IDENTITY:-}" '
+    index($0, "\"Developer ID Application:") && (requested == "" || $2 == requested) {print $2}
+')
+[[ "$identity" =~ ^[0-9a-fA-F]{40}$ ]] || { echo "Select a Developer ID Application identity." >&2; exit 2; }
+codesign --force --timestamp --sign "$identity" "$dmg"
+xcrun notarytool submit "$dmg" --keychain-profile "$DOCKPING_NOTARY_PROFILE" --wait
+xcrun stapler staple "$dmg"
+xcrun stapler validate "$dmg"
+spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg"
+shasum -a 256 "$dmg" > "$dmg.sha256"
+echo "Candidates in build/ are $out and $dmg. Verify a fresh download on another Mac before publishing."
