@@ -8,8 +8,8 @@ trap 'rm -rf "$stage"' EXIT
 bundle="$stage/DockPing.app"
 mkdir -p "$bundle/Contents/"{MacOS,Resources}
 options=(-swift-version 5 -module-cache-path "$cache/Modules" -target "$(uname -m)-apple-macos14.0")
-if [[ ! -s "$cache/DockPing.icns" || Tools/Icon.swift -nt "$cache/DockPing.icns" ]]; then
-    xcrun swiftc "${options[@]}" Tools/Icon.swift -o "$cache/Icon"
+if [[ ! -s "$cache/DockPing.icns" || Sources/PingMark.swift -nt "$cache/DockPing.icns" || Tools/Icon.swift -nt "$cache/DockPing.icns" ]]; then
+    xcrun swiftc "${options[@]}" Tools/Icon.swift Sources/PingMark.swift -o "$cache/Icon"
     "$cache/Icon" "$cache/DockPing.iconset"
 fi
 cp "$cache/DockPing.icns" "$bundle/Contents/Resources/"

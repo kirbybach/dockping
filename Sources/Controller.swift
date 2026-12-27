@@ -41,6 +41,10 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private var attention = ChatAttention()
   private var current = ChatSnapshot()
   private var status: NSStatusItem!
+  private let idleMark = PingMark.menuImage(enabled: true, waiting: false)
+  private let activeMark = PingMark.menuImage(enabled: true, waiting: true)
+  private let pausedMark = PingMark.menuImage(enabled: false, waiting: false)
+  private let updates = UpdateChecks()
   private var preferencesWindow: PreferencesWindow?
   private var pid: pid_t?
   private var visibility: Bool?
@@ -52,6 +56,7 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let menu = NSMenu()
     menu.delegate = self
     status.menu = menu
+    updates.start()
     panel.onOpen = { [weak self] row in self?.openDisplayedChat(row?.destination) }
     panel.onSettings = { [weak self] in self?.preferences() }
     panel.onList = { [weak self] in self?.showChats() }
@@ -157,9 +162,8 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     } else {
       panel.hide()
     }
-    let name = current.needsAttention ? "bell.badge.fill" : options.enabled ? "bell" : "bell.slash"
     let button = status?.button
-    button?.image = NSImage(systemSymbolName: name, accessibilityDescription: "DockPing")
+    button?.image = options.enabled ? (current.needsAttention ? activeMark : idleMark) : pausedMark
     button?.imagePosition = .imageLeading
     button?.title = current.attention > 0 ? " \(current.attention)" : current.uncertain ? " ?" : ""
     button?.toolTip = "DockPing · " + (pid == nil ? model.notice : current.detail)
@@ -332,8 +336,11 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     ) { [weak self] in self?.model.settings.enabled.toggle() }
     menu.command("Settings…", icon: "gearshape") { [weak self] in self?.preferences() }
       .keyEquivalent = ","
-    menu.command("Releases on GitHub", icon: "arrow.up.right.square") {
-      NSWorkspace.shared.open(URL(string: "https://github.com/kirbybach/dockping/releases")!)
+    menu.command(updates.menuTitle, icon: "arrow.triangle.2.circlepath") { [weak self] in
+      self?.updates.check(manual: true)
+    }.isEnabled = !updates.checking
+    menu.command("Automatically Check for Updates", check: updates.automatic) { [weak self] in
+      self?.updates.toggle()
     }
     menu.command("Quit DockPing") { NSApp.terminate(nil) }.keyEquivalent = "q"
   }

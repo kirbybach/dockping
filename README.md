@@ -8,15 +8,15 @@ See which Codex chat needs you, right beside your Mac Dock. Click the widget to 
 
 ## Download for Mac
 
-[DockPing 0.1.3 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.3-preview-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.3-preview-arm64.dmg.sha256)
+[DockPing 0.1.4 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.4-preview-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.4-preview-arm64.dmg.sha256)
 
 This preview requires macOS 14 or later and the ChatGPT desktop app with Codex. Open the DMG, drag DockPing onto Applications, eject the disk image, open DockPing from Applications and choose **Start DockPing**. Quit any earlier version before replacing it.
 
-The preview uses an ad hoc signature. Apple has not notarized it, so macOS may block the first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445) and only open apps you trust. To check this specific archive, compare the result of `shasum -a 256 DockPing-0.1.3-preview-arm64.dmg` with the following value.
+The preview uses an ad hoc signature. Apple has not notarized it, so macOS may block the first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445) and only open apps you trust. To check this specific archive, compare the result of `shasum -a 256 DockPing-0.1.4-preview-arm64.dmg` with the following value.
 
-`72e142f8aab04ae3362e2d457ea70538aad97e3b72d76c8e06e031a30454fe97`
+`7cfd55b5af1c4455826bb5ee1763b6f17747c1fadfe8b5f19a23f9d21de4b2b2`
 
-This version adds adjustable Dock spacing and widget width, a new bird icon and a drag-to-install disk image. Right-click the widget to check the sizing mode. To measure the Dock directly, enable **Settings → Widget → Follow live Dock resizing** and grant DockPing Accessibility access. Without it, placement is estimated.
+The [0.1.3 disk image](https://dockping.kirbybach.me/DockPing-0.1.3-preview-arm64.dmg) is still available. Both previews include adjustable Dock spacing and widget width. Right-click the widget to check the sizing mode. To measure the Dock directly, enable **Settings → Widget → Follow live Dock resizing** and grant DockPing Accessibility access. Without it, placement is estimated.
 
 ## Build from source
 
@@ -30,7 +30,9 @@ cd dockping
 open build/DockPing.app
 ```
 
-Select **Start DockPing**. A bell appears in your menu bar. Start a Codex conversation and look beside the bottom Dock. For regular use, quit DockPing and move the app from the build folder to Applications before enabling launch at login. The local build has an ad hoc signature. Rebuilding it may require you to renew optional Accessibility access. There are no package dependencies or automatic updates.
+Select **Start DockPing**. A bird appears in your menu bar. Start a Codex conversation and look beside the bottom Dock. For regular use, quit DockPing and move the app from the build folder to Applications before enabling launch at login. The local build has an ad hoc signature. Rebuilding it may require you to renew optional Accessibility access. No package dependencies are required for a local build.
+
+In 0.1.4, choose **Check for Updates** from the bird menu or enable **Automatically Check for Updates**. Automatic checks are off by default. If enabled, DockPing checks the published version once a day and offers to open the download page when a newer build is available. You control installation. Older versions need a manual update.
 
 ## How it works
 
@@ -49,6 +51,7 @@ The onboarding preview uses fictional data. Once enabled, the reader checks rece
 | Structured questions | SQLite checks recent turn items for question IDs without a matching reply. The app gets pending IDs, not message text. |
 | Visible prompt and sidebar checks | Use macOS Accessibility to inspect prompt controls and visible sidebar activity. Hidden, translated or unlabeled rows can be missed. |
 | Live resizing | Uses Accessibility to measure the Dock. Basic placement works without this permission. |
+| Update checks (0.1.4+) | Requests a small version file from dockping.kirbybach.me over HTTPS. No chat information or account identifiers are sent. The host receives standard network information such as your IP address. |
 | Codex usage | Asks the running app’s signed-in Codex client for account limits and token totals. This can contact the account service. The ring shows the lowest remaining percentage. Turn this off to stop reads and clear the display. |
 
 This is an independent utility by [Kirby Bach](https://kirbybach.me). OpenAI and Apple do not sponsor or endorse it. Desktop schemas and UI labels can change. Keep native notifications enabled. Missing data is not evidence that a task finished. If status stops working, check Activity Sources and the installed app version. CLI-only sessions and ordinary questions in message text are outside the current scope.

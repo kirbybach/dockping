@@ -17,4 +17,4 @@ For an explicitly unnotarized preview, increment both version fields and commit 
 5. Verify the DMG and ZIP checksums, signature, stapled ticket and Gatekeeper assessment from a clean download on another Mac. Only then attach the DMG, ZIP and checksums to the matching GitHub release and change the website CTA. Keep credentials and build artifacts out of Git.
 6. Keep the previous verified build available. If a release exposes titles or opens the wrong conversation, remove the affected download, document the issue, and revert the site to the prior release or source-only instructions.
 
-The landing page is static. Serve all files in site/ at the domain root alongside the current download and checksum.
+Keep site/version.json at the version and numeric build of the current public download. Update it when publishing a verified release. The landing page is static. Serve all files in site/ at the domain root alongside the current download and checksum.

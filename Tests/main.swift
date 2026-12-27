@@ -156,6 +156,11 @@ print("Alert lifecycle, bounce, shortcuts and polling passed")
 checkChatUsage()
 print("Account limits, expiry and optional usage passed")
 checkLayout()
+let published = PublishedBuild.parse(Data(#"{"version":"0.1.4","build":5}"#.utf8))
+require(published?.build == 5 && published?.version == "0.1.4", "Valid release")
+for sample in [#"{"version":"0.1.4","build":-1}"#, #"{"version":"bad","build":10}"#, "{}", String(repeating:"a",count:1025)] {
+    require(PublishedBuild.parse(Data(sample.utf8)) == nil,"Invalid release accepted")
+}
 #if NATIVE_CHECKS
 runNativeChecks()
 #endif

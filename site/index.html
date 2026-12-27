@@ -172,34 +172,6 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 }
 @media(max-width:465px){.tile.tiny{display:none}.stage{--unit:17.25vw}}
 @media(max-width:345px){nav{gap:11px}.dock{display:none}.stage{--unit:25vw}.caption{font-size:12px}}
-/* The flocks cross the valley at different depths. Each wingbeat ends in a glide. */
-.flight{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
-.flight.far{transform:scaleX(-1);opacity:.67}
-.flock{position:absolute;top:max(36%,161px);left:0;width:clamp(96px,11vw,178px);animation:crossing 31s linear -8s infinite}
-.far .flock{width:clamp(65px,7vw,116px);top:max(32%,169px);animation-duration:44s;animation-delay:-12.8s}
-@keyframes crossing{
-  0%{transform:translate3d(-100%,-40px,0)}
-  24%{transform:translate3d(calc(24vw - 76%),-19px,0)}
-  45%{transform:translate3d(calc(45vw - 55%),11px,0)}
-  64%{transform:translate3d(calc(64vw - 36%),4px,0)}
-  81%{transform:translate3d(calc(81vw - 19%),-23px,0)}
-  100%{transform:translate3d(100vw,-55px,0)}
-}
-.flock svg{position:absolute;width:20%;fill:#1a3947;overflow:visible;animation:soar 4s ease-in-out infinite}
-.flock svg:nth-child(1){left:79%;top:0;transform:rotate(-8deg)}
-.flock svg:nth-child(2){left:49%;top:-13px;width:16%;animation-delay:-1s}
-.flock svg:nth-child(3){left:37%;top:11px;width:18%;animation-delay:-2.5s}
-.flock svg:nth-child(4){left:8%;top:2px;width:14%;animation-delay:-3.2s}
-.flock svg:nth-child(5){left:17%;top:-24px;width:13%;animation-delay:-1.7s}
-.flock path{transform-origin:50% 62%;animation:beat 2.45s ease-in-out infinite;animation-delay:var(--offset)}
-@keyframes beat{0%,46%,100%{transform:scaleY(.7)}8%,30%{transform:scaleY(1.22)}18%,40%{transform:scaleY(-.55)}61%{transform:scaleY(.5)}}
-@keyframes soar{0%,100%{translate:0 -3px}50%{translate:0 4px}}
-@media(max-width:760px){
-  .flock{top:max(37%,164px);animation-duration:21s;animation-delay:-5.4s}
-  .far .flock{top:max(38%,190px);animation-duration:30s;animation-delay:-8s}
-}
-@media(max-width:590px){.flock{top:max(36%,151px)}.far .flock{top:max(38%,163px)}}
-@media(prefers-reduced-motion:reduce){.flock{left:12%}}
 #setup{width:min(456px,92vw);background:#fafbf8;color:var(--ink);padding:32px;letter-spacing:-.016em;transform-origin:center}
 #setup h2{font-size:27px;letter-spacing:-.05em;margin:16px 0 20px}
 #setup button{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;background:#e8ede9;font-size:21px}
@@ -221,10 +193,10 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <div class="hero">
 <h1>Know when your<br>agents <em>need you.</em></h1>
 <p class="lede">See which Codex chats need a reply or approval, right beside your Mac Dock. Click the alert to jump back in.</p>
-<div class="actions"><a class="cta" href="/DockPing-0.1.3-preview-arm64.dmg" download aria-describedby="requirements">
+<div class="actions"><a class="cta" href="/DockPing-0.1.4-preview-arm64.dmg" download aria-describedby="requirements">
 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M10 2v10m-4-4 4 4 4-4M3 13v3q0 1 1 1h12q1 0 1-1v-3"/></svg>Download for Mac</a></div>
 <p class="requirements" id="requirements">Free &amp; open source &nbsp;·&nbsp; Apple silicon &nbsp;·&nbsp; macOS 14+
-<span class="install-note">0.1.3 preview · macOS may block this unnotarized app. <a href="#install">Install help</a></span></p>
+<span class="install-note">0.1.4 preview · macOS may block this unnotarized app. <a href="#install">Install help</a></span></p>
 </div>
 <figure id="preview" aria-label="Interactive preview with fictional chats">
 <svg id="land" viewBox="0 0 1460 480" preserveAspectRatio="none" aria-hidden="true">
@@ -246,20 +218,9 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <path id="ridge2" d="M0 211C147 293 203 256 364 327Q454 356 673 369T1020 345Q1132 336 1227 288C1320 258 1363 278 1460 226V480H0Z" fill="url(#e)"/>
 <path id="ridge3" d="M0 259C145 292 263 405 437 394Q614 408 729 405T976 396C1150 338 1218 386 1460 247V480H0Z" fill="url(#f)"/>
 <path d="M0 369Q192 352 393 425Q806 479 1039 417T1460 341V480H0Z" fill="#0b2c32"/>
+<path fill="#233f51" d="M321 154q7-2 12 3 3-6 13-6-8 3-12 10-7-6-13-7m-19-11q6-1 9 2 4-5 9-4-5 1-9 7-3-4-9-5m34-9q5-2 8 1 2-4 10-4-7 2-10 7-4-4-8-4"/>
 <rect width="1460" height="480" filter="url(#grain)" opacity=".13" style="mix-blend-mode:soft-light"/>
 </svg>
-<div class="flight" aria-hidden="true"><div class="flock">
-<svg style="--offset:-0.12s" viewBox="0 0 32 16"><path d="M0 4Q10 3 16 9Q21 1 32 1Q23 4 17 13L15 13Q10 7 0 4Z"/></svg>
-<svg style="--offset:-0.81s" viewBox="0 0 32 16"><path d="M0 4Q10 3 16 9Q21 1 32 1Q23 4 17 13L15 13Q10 7 0 4Z"/></svg>
-<svg style="--offset:-1.14s" viewBox="0 0 32 16"><path d="M0 4Q10 3 16 9Q21 1 32 1Q23 4 17 13L15 13Q10 7 0 4Z"/></svg>
-<svg style="--offset:-1.65s" viewBox="0 0 32 16"><path d="M0 4Q10 3 16 9Q21 1 32 1Q23 4 17 13L15 13Q10 7 0 4Z"/></svg>
-<svg style="--offset:-2.1s" viewBox="0 0 32 16"><path d="M0 4Q10 3 16 9Q21 1 32 1Q23 4 17 13L15 13Q10 7 0 4Z"/></svg>
-</div></div>
-<div class="flight far" aria-hidden="true"><div class="flock">
-<svg style="--offset:-0.54s" viewBox="0 0 32 16"><path d="M0 4Q10 3 16 9Q21 1 32 1Q23 4 17 13L15 13Q10 7 0 4Z"/></svg>
-<svg style="--offset:-0.1s" viewBox="0 0 32 16"><path d="M0 4Q10 3 16 9Q21 1 32 1Q23 4 17 13L15 13Q10 7 0 4Z"/></svg>
-<svg style="--offset:-1.4s" viewBox="0 0 32 16"><path d="M0 4Q10 3 16 9Q21 1 32 1Q23 4 17 13L15 13Q10 7 0 4Z"/></svg>
-</div></div>
 <div class="stage">
 <div class="dock" aria-hidden="true">
 <span class="tile running" style="--icon:0%"><span class="tip">Finder</span></span>
@@ -318,7 +279,7 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <ol>
 <li>Open the <strong>DockPing .dmg</strong> in Downloads and drag DockPing onto <strong>Applications</strong>.</li>
 <li>Open DockPing from Applications and choose <strong>Start DockPing</strong>. Keep the ChatGPT desktop app running with Codex.</li>
-<li>For live resizing, open <strong>Settings → Widget</strong>, turn on <strong>Follow live Dock resizing</strong> and allow Accessibility access. This is optional.</li>
+<li>For live resizing, click the bird in your menu bar, open <strong>Settings → Widget</strong>, turn on <strong>Follow live Dock resizing</strong> and allow Accessibility access. This is optional.</li>
 </ol>
 <p>This preview hasn’t been notarized by Apple. If macOS blocks it, see <a href="https://support.apple.com/en-us/102445" target="_blank" rel="noopener">Apple’s first-launch guide</a>.</p>
 </dialog>
@@ -327,8 +288,10 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <details id="install"><summary>How do I install DockPing?</summary>
 <p>Open the downloaded DMG and drag DockPing onto Applications. Eject the disk image, open DockPing from Applications and choose <strong>Start DockPing</strong>. You’ll need the ChatGPT desktop app with Codex on an Apple silicon Mac running macOS 14 or newer.</p>
 <p>Already using DockPing? Quit the older version before replacing it. If the widget stops following the Dock, check its Accessibility status in Settings → Widget.</p>
-<p>Preview 0.1.3 has an ad hoc signature and hasn’t been notarized by Apple. If macOS blocks it, read <a href="https://support.apple.com/en-us/102445">Apple’s first-launch guidance</a>. Only open software you trust. You can also <a href="https://github.com/kirbybach/dockping#build-from-source">build from source</a>.</p>
-<p><a href="/DockPing-0.1.3-preview-arm64.dmg.sha256" download>Download the SHA-256 checksum</a> or compare it with the value in the <a href="https://github.com/kirbybach/dockping#download-for-mac">README</a>.</p></details>
+<p>Preview 0.1.4 has an ad hoc signature and hasn’t been notarized by Apple. If macOS blocks it, read <a href="https://support.apple.com/en-us/102445">Apple’s first-launch guidance</a>. Only open software you trust. You can also <a href="https://github.com/kirbybach/dockping#build-from-source">build from source</a>.</p>
+<p><a href="/DockPing-0.1.4-preview-arm64.dmg.sha256" download>Download the SHA-256 checksum</a> or compare it with the value in the <a href="https://github.com/kirbybach/dockping#download-for-mac">README</a>.</p>
+<p>Previous preview · <a href="/DockPing-0.1.3-preview-arm64.dmg" download>DockPing 0.1.3</a> · <a href="/DockPing-0.1.3-preview-arm64.dmg.sha256" download>Checksum</a></p></details>
+<details><summary>How do I get updates?</summary><p>Click the bird in the menu bar and choose <strong>Check for Updates</strong>. Turn on <strong>Automatically Check for Updates</strong> for a daily check. DockPing requests the latest version from this site without sending chat data. You choose when to download and install it.</p></details>
 <details><summary>What happens when an agent needs me?</summary><p>DockPing puts waiting chats first. Click the widget to jump to the conversation, or Option-click to see the list. If DockPing can’t verify a link, it opens the desktop app instead. You always review and respond there.</p></details>
 <details><summary>Does it need Accessibility access?</summary><p>Basic status checks work without it. For precise placement, turn on <strong>Follow live Dock resizing</strong> in Settings → Widget and allow Accessibility access. You can adjust the gap and width there too. Optional checks use Accessibility to look for visible prompts and sidebar status labels. You can turn access off in System Settings. Some requests may be missed, so keep the app’s own notifications on.</p></details>
 <details><summary>What does it read?</summary><p>DockPing checks local Codex activity records in read-only mode. Chat titles are hidden by default. Optional question detection checks for unanswered requests. If you turn on the usage ring, the signed-in Codex client fetches your account limits and usage. You can keep that off and still get alerts.</p></details>

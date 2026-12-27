@@ -147,8 +147,11 @@ struct Preferences: View {
         VStack(alignment: .leading, spacing: 12) {
           Label(
             "Click to open a chat. Option-click for the list.", systemImage: "cursorarrow.click")
-          Label(
-            "Look for the bell in your menu bar when the Dock hides.", systemImage: "bell.badge")
+          Label {
+            Text("Look for the bird in your menu bar when the Dock hides.")
+          } icon: {
+            Image(nsImage: PingMark.menuImage(enabled: true, waiting: false))
+          }
           Label("Review and answer every request in ChatGPT.", systemImage: "hand.raised")
         }.frame(maxWidth: .infinity, alignment: .leading)
         Text(
