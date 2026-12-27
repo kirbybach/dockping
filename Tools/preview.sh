@@ -23,7 +23,7 @@ ditto -c -k --norsrc --noextattr --keepParent DockPing.app "$out"
 ditto -x -k "$out" verify
 codesign --verify --deep --strict --verbose=2 verify/DockPing.app
 cmp DockPing.app/Contents/MacOS/DockPing verify/DockPing.app/Contents/MacOS/DockPing
-lipo -verify_arch arm64 verify/DockPing.app/Contents/MacOS/DockPing
+lipo verify/DockPing.app/Contents/MacOS/DockPing -verify_arch arm64
 shasum -a 256 "$out" | tee "$out.sha256"
 dmg="${out%.zip}.dmg"
 python3 ../Tools/installer.py verify/DockPing.app "$dmg"

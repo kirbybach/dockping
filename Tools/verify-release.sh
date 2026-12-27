@@ -12,7 +12,7 @@ for key in CFBundleShortVersionString CFBundleVersion CFBundleIdentifier; do
         fail "Exported $key does not match the checkout."
 done
 [[ $(plutil -extract CFBundleIdentifier raw "$info") == "$bundle" ]] || fail "Unexpected app identifier."
-lipo -verify_arch arm64 "$app/Contents/MacOS/DockPing"
+lipo "$app/Contents/MacOS/DockPing" -verify_arch arm64
 
 # Pin the team and Developer ID application class, never the leaf certificate
 # fingerprint. Normal certificate renewals should not break the upgrade path.
