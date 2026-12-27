@@ -8,23 +8,23 @@ See which Codex chat needs you, right beside your Mac Dock. Click the widget to 
 
 ## Download for Mac
 
-[DockPing 0.1.5 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.5-preview-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.5-preview-arm64.dmg.sha256)
+[DockPing 0.1.5 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.5-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.5-arm64.dmg.sha256)
 
-This preview requires macOS 14 or later and the ChatGPT desktop app with Codex. Open the DMG, drag DockPing onto Applications, eject the disk image, open DockPing from Applications and choose **Start DockPing**. Quit any earlier version before replacing it.
+The app is signed with Developer ID and notarized by Apple. It requires macOS 14 or later and the ChatGPT desktop app with Codex. Open the DMG, drag DockPing onto Applications, eject the disk image, open DockPing from Applications and choose **Start DockPing**. Quit any earlier version before replacing it.
 
 For precise spacing, choose **Enable Live Resizing** on the next screen. Turn on **DockPing** in macOS System Settings and approve the prompt. The setup screen detects access automatically. With ChatGPT open and the widget visible beside the bottom Dock, look for **Live Dock sizing active**. Choose **Skip for Now** to use estimated sizing instead. Other chat checks stay off.
 
-The preview uses an ad hoc signature. Apple has not notarized it, so macOS may block the first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445) and only open apps you trust. To check this specific archive, compare the result of `shasum -a 256 DockPing-0.1.5-preview-arm64.dmg` with the following value.
+**Upgrading from a preview** including 0.1.5? Download the signed copy above manually. The build number is unchanged, so the preview’s update checker won’t offer this one-time replacement. Quit the old app and replace it in the same folder. Keep just one installed copy.
 
-`8033b8e7121dfaa8f842e70039db960f90da16476ed0e667a33917c258c37c5b`
+If live sizing needs permission again, open the bird menu and select **Settings → Widget → Open Accessibility Settings**. If DockPing is already allowed but the app still asks, remove the stale entry and add the installed copy. Later updates signed with the same identity should retain the permission.
 
-Already set up? Open the bird menu and choose **Settings → Widget → Follow live Dock resizing**. Select **Open Accessibility Settings** if prompted. If an older preview is already allowed but access is missing, remove its entry and add the current DockPing app from Applications. You can adjust the gap and width in Widget settings.
+To verify the disk image, run `shasum -a 256 DockPing-0.1.5-arm64.dmg` and compare the result with the published SHA-256 digest.
 
-Earlier downloads include [0.1.4](https://dockping.kirbybach.me/DockPing-0.1.4-preview-arm64.dmg) and [0.1.3](https://dockping.kirbybach.me/DockPing-0.1.3-preview-arm64.dmg).
+`6155a7c365ad7c61804587199746d39d14e948404dd46beb99f9d82a274bc689`
 
 ## Build from source
 
-Bring an Apple silicon Mac, Xcode with the macOS 26 SDK or newer, and the ChatGPT desktop app with Codex. The deployment target is macOS 14. The development build was compiled and tested on macOS 27.2. Older releases, alternate Dock configurations and different desktop client versions need further testing. This release has no notarized installer.
+Bring an Apple silicon Mac, Xcode with the macOS 26 SDK or newer, and the ChatGPT desktop app with Codex. The deployment target is macOS 14. The development build was compiled and tested on macOS 27.2. Older releases, alternate Dock configurations and different desktop client versions need further testing. For the Developer ID signed app, use the download above.
 
 ```sh
 git clone https://github.com/kirbybach/dockping.git

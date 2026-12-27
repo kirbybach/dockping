@@ -1,20 +1,24 @@
-# Release checks
+# DockPing releases
 
-## Installer artwork and layout
+Official Mac downloads use Developer ID Application signing for team `5RJDNA94S8` and bundle identifier `com.kirbybach.DockPing`. Keep both stable across releases. A certificate renewal on the same team can preserve the signing requirement. An ad hoc build gets a different identity after recompilation and can invalidate an existing Accessibility grant.
 
-Only the packaging Mac needs Python 3 with ds-store and mac-alias. The installer uses a native Swift renderer, a Finder icon layout and a standard Applications link. To package an already signed and stapled app exported from Xcode Organizer, run `python3 Tools/installer.py /path/to/DockPing.app build/DockPing-VERSION-arm64.dmg`. Verify the app on the mounted volume with `codesign --verify --deep --strict /Volumes/DockPing/DockPing.app` and `xcrun stapler validate /Volumes/DockPing/DockPing.app`. Check the artwork, drag targets and launch on a second Mac. An app ticket only covers the app. Check the disk image separately before describing the image as notarized.
+The first signed release is 0.1.5 (6). It replaced the preview in the download links without changing the app version. Keep the preview URL immutable. Starting with the next release, increment both version fields in Info.plist before archiving.
 
-## Ad hoc preview
+## Sign in Xcode Organizer
 
-For an explicitly unnotarized preview, increment both version fields and commit the app sources. Run `Tools/preview.sh` on Apple silicon. It archives tracked app files, runs both test modes, builds in isolation and verifies the extracted app and creates a DMG. Keep the DMG, ZIP and their SHA-256 files outside Git. Serve the DMG and checksum at the website root with their versioned filenames. Match the digest in the README, keep the first-launch warning next to the download, and verify the downloaded bytes. A local signature check does not establish publisher identity or Gatekeeper acceptance.
+1. Use a clean checkout on Apple silicon. Run `Tools/archive.sh` to test and create a versioned archive under build/. The intermediate product is for signing only.
+2. Open the archive in Xcode Organizer. Choose **Distribute App → Custom → Direct Distribution → Upload**. Select the DockPing team, automatically manage signing and confirm the Developer ID Application certificate, version, build and architecture. Upload to Apple’s notary service.
+3. When Organizer shows **Ready to distribute**, choose **Export Notarized App**. Save the app as DockPing.app in its own directory. Preserve its signature and ticket.
+4. Run `Tools/release.sh --from-xcode /absolute/path/to/DockPing.app`. The packaging Mac needs Python 3 with ds-store and mac-alias. Use `DOCKPING_PREVIOUS_APP` with the absolute path of a previous official release to check signing requirements in both directions. Without that option the script checks against the original Developer ID requirement.
+5. This path packages a signed, notarized app in a Finder disk image. The outer DMG has no separate notarization ticket. Only describe the app as notarized.
 
-## Developer ID release
+## Sign with a local Developer ID certificate
 
-1. On a clean checkout, build and run both test modes in the README. Record the OS, desktop build and any skipped checks. Confirm the introduction works with all monitors disabled.
-2. Try concurrent chats, a question, an approval, interruption, completion and relaunch. Check hidden titles, stale and unavailable status, disabled usage and loss of Accessibility access. Test a bottom Dock with and without auto-hide, multiple screens, a side Dock, small screens, Reduce Motion and sleep. Check CPU and memory at idle and during resizing.
-3. Test new installations with 3 to 5 volunteers. Collect feedback about installation, missed requests, correct navigation and whether they kept the app enabled. Use only synthetic examples in issues. An agent cannot answer for the user. Keep native alerts on.
-4. For a binary release, increment the version and build in Info.plist. Use a clean checkout and set DOCKPING_NOTARY_PROFILE to a notarytool keychain profile. Optionally set DOCKPING_IDENTITY to choose the fingerprint of one valid Developer ID Application identity. Run Tools/release.sh on the release Mac. It signs with hardened runtime, submits to Apple for notarization and validates the ticket before archiving. It then signs, notarizes and staples the DMG.
-5. Verify the DMG and ZIP checksums, signature, stapled ticket and Gatekeeper assessment from a clean download on another Mac. Only then attach the DMG, ZIP and checksums to the matching GitHub release and change the website CTA. Keep credentials and build artifacts out of Git.
-6. Keep the previous verified build available. If a release exposes titles or opens the wrong conversation, remove the affected download, document the issue, and revert the site to the prior release or source-only instructions.
+With a local signing identity and notarytool keychain profile, run `DOCKPING_NOTARY_PROFILE=profile Tools/release.sh`. Set `DOCKPING_IDENTITY` to a certificate fingerprint if more than one identity is available. This path also signs, notarizes and staples the disk image. Keep credentials and app binaries out of Git.
 
-Keep site/version.json at the version and numeric build of the current public download. Update it when publishing a verified release. The landing page is static. Serve all files in site/ at the domain root alongside the current download and checksum.
+## Check and publish
+
+- Test first launch, skipping or allowing Accessibility, disabled monitors, private titles and optional usage. Test approvals, questions, relaunch, Dock dragging, auto-hide, multiple displays, sleep and Reduce Motion. Record skipped checks. Test upgrading over the previous signed build with live sizing on. Confirm macOS keeps access and DockPing reports a live measurement.
+- Stage the versioned DMG and SHA-256 file at the website root. Commit the matching checksum in site/. The **Verify Mac download** workflow downloads the image on a separate Mac, compares its checksum, mounts it read-only, checks the app’s architecture and Developer ID, validates the ticket and runs Gatekeeper. Check the results before promoting a download.
+- Update the website, README and site/version.json to match the verified release. Preserve previous download URLs and the last good signed release for rollback. Remove a release from distribution if it exposes private titles or opens the wrong conversation.
+- Keep `./build.sh` and `Tools/preview.sh` for local development. Never promote an ad hoc preview to the official download or update feed.
