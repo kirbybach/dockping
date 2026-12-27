@@ -8,7 +8,7 @@ See which Codex chat needs you, right beside your Mac Dock. Click the widget to 
 
 ## Download for Mac
 
-[DockPing 0.1.11 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.11-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.11-arm64.dmg.sha256)
+[DockPing 0.1.12 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.12-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.12-arm64.dmg.sha256)
 
 The app is signed with Developer ID and notarized by Apple. It requires macOS 14 or later and the ChatGPT desktop app with Codex. Open the DMG, drag DockPing onto Applications, eject the disk image, open DockPing from Applications and choose **Start DockPing**. Quit any earlier version before replacing it.
 
@@ -18,9 +18,9 @@ For precise spacing, choose **Enable Live Resizing** on the next screen. Turn on
 
 If live sizing needs permission again, open the bird menu and select **Settings → Widget → Open Accessibility Settings**. If DockPing is already allowed but the app still asks, remove the stale entry and add the installed copy. Later updates signed with the same identity should retain the permission.
 
-To verify the disk image, run `shasum -a 256 DockPing-0.1.11-arm64.dmg` and compare the result with the published SHA-256 digest.
+To verify the disk image, run `shasum -a 256 DockPing-0.1.12-arm64.dmg` and compare the result with the published SHA-256 digest.
 
-`a38a62d7893c0f7cb0b44d164d1e830608003a10ccea998ea266ef1d603c8e61`
+`563f9c66d4e175348f80fc1b59837b2824d5102a71f32599eeb17341a640fbff`
 
 ## Build from source
 
@@ -40,7 +40,7 @@ In 0.1.4 and later, choose **Check for Updates** from the bird menu or enable **
 
 ## How it works
 
-- **Click** to open the displayed chat. The widget continues showing the highest-priority chat until its activity changes. Opening a chat leaves its requests pending until you respond. When DockPing cannot verify the destination it opens the desktop app. It never chooses a conversation by title.
+- **Click** to open the displayed chat. The widget follows the same order as the list. Approvals come first, then reply requests, then active chats. The most recently updated chat wins within each group. Opening a chat leaves its requests pending until you respond. When DockPing cannot verify the destination it opens the desktop app. It never chooses a conversation by title.
 - **Option-click** for the list. Requests come first. The menu bar counts identified requests even when the Dock hides. A single orange question mark indicates an unconfirmed request. If a source goes offline, the menu shows the loss of coverage and the widget clears any request it can no longer detect.
 - **Right-click** for settings. Pick a side, turn on requests-only mode or disable the bounce. Only new requests bounce while visible. Reduce Motion disables the bounce. A side Dock or a crowded screen can leave only the menu bar available.
 - **Next Request** opens the highest-priority waiting conversation. The optional shortcut is Control + Option + Command + Return. If it is taken, use the menu.
