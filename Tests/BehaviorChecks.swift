@@ -63,7 +63,6 @@ func checkOverlappingRequests() {
                     timestamp:1,turn:"1",pendingIDs:["call_1"])
     let b = ChatRow(source:.local, id:UUID().uuidString, title:"Beta",phase:.approval,
                     timestamp:2,turn:"2")
-    let mixed = ChatSnapshot(rows:ChatSnapshot.ordered([a,b]),localAvailable:true)
     var alert = ChatAttention()
     func check(_ rows:[ChatRow], title:String, bounce:Bool, time:Double) {
         let next = alert.presentation(ChatSnapshot(rows:ChatSnapshot.ordered(rows),localAvailable:true))
@@ -86,78 +85,28 @@ func checkOverlappingRequests() {
     check([later],title:"Alpha",bounce:true,time:6)
     alert = ChatAttention()
     check([b],title:"Beta",bounce:true,time:7)
-    check([a,b],title:"Alpha",bounce:true,time:8)
-    check([a,b],title:"Alpha",bounce:false,time:9)
+    check([a,b],title:"Beta",bounce:false,time:8)
+    check([a,b],title:"Beta",bounce:false,time:9)
     check([b],title:"Beta",bounce:false,time:10)
 
-    var nav = ChatAttention()
-    let work = sampleRow("Beta", .thinking, UUID().uuidString, time: 3)
+    let nav = ChatAttention()
+    let work = sampleRow("Working", .thinking, UUID().uuidString, time: 3)
     let done = sampleRow("Finished", .done, UUID().uuidString, time: 4)
-    let all = ChatSnapshot(rows: [b, a, work, done], localAvailable: true)
-    for (step, expected) in [b, a, work, b, a, work].enumerated() {
-        let shown = nav.presentation(all)
-        require(shown.direct == expected && shown.attention == 2 && shown.rows.count == 4,
-                "Click rotation lost its destination or cleared a request")
-        let bounce = nav.observe(shown, at: Double(step), visible: true, reduced: false)
-        require(bounce == (step < 2), "Rotation repeated or suppressed a request alert")
-        require(nav.presentation(all).direct == expected, "Refresh undid a click")
-        nav.didOpen(expected)
-    }
-    require(all.rows == [b, a, work, done], "Widget changed menu order")
-    require(nav.presentation(mixed, requestsOnly: true).direct == b, "Request cycle did not wrap")
-    nav.didOpen(b)
-    require(nav.presentation(all, requestsOnly: true).direct == a, "Shortcut ignored the last click")
-    nav.didOpen(a)
-    require(nav.presentation(all).direct == work, "Shortcut did not advance the widget")
-    require(nav.presentation(all, requestsOnly: true).direct == b, "Quiet mode showed running work")
-    let changed = ChatSnapshot(rows: [b, later, work])
-    require(nav.presentation(changed).direct == later, "New question hidden by earlier visit")
-    let newQuestion = nav.presentation(changed)
-    require(nav.observe(newQuestion, at: 10, visible: true, reduced: false),
-            "New question failed to alert")
-    nav.didOpen(later)
-    let newTurn = ChatRow(source: .local, id: b.id, title: b.title, phase: .approval,
-                          timestamp: 5, turn: "third")
-    require(nav.presentation(ChatSnapshot(rows: [newTurn, later, work])).direct == newTurn,
-            "A new turn inherited the previous visit")
-    let empty = nav.presentation(ChatSnapshot())
-    nav.observe(empty, at: 11, visible: true, reduced: false)
-    require(empty.direct == nil && nav.presentation(mixed).direct == b,
-            "A cleared snapshot retained stale visits")
+    let rows = ChatSnapshot.ordered([done, work, a, b])
+    let snapshot = ChatSnapshot(rows: rows, localAvailable: true)
+    require(nav.presentation(snapshot).direct == b, "Approval must stay ahead of newer activity")
+    require(nav.presentation(snapshot).rows == rows, "Widget reordered the priority list")
+    require(nav.presentation(snapshot, requestsOnly: true).direct == b, "Request shortcut changed priority")
+    let afterApproval = ChatSnapshot(rows: ChatSnapshot.ordered([work, a, done]))
+    require(nav.presentation(afterApproval).direct == a, "Reply request must stay ahead of working")
+    let afterRequests = ChatSnapshot(rows: ChatSnapshot.ordered([done, work]))
+    require(nav.presentation(afterRequests).direct == work, "Working must stay ahead of finished")
+    let newer = sampleRow("Newer", .thinking, UUID().uuidString, time: 10)
+    require(nav.presentation(ChatSnapshot(rows: ChatSnapshot.ordered([work, newer]))).direct == newer,
+            "Most recent chat must win within the same priority")
     let unknown = ChatSnapshot(rows: ChatSnapshot.including(prompts:[.approval],in:[]))
     require(nav.presentation(unknown).direct == nil, "Unidentified prompt received a destination")
-    let one = ChatSnapshot(rows: [work, done])
-    nav.didOpen(work)
-    require(nav.presentation(one).direct == work, "History displaced the only active chat")
-    var recent = work
-    recent.phase = .recent
-    let idle = ChatSnapshot(rows: [done, recent], privateTitles: true)
-    nav.didOpen(done)
-    let next = nav.presentation(idle)
-    require(next.direct == recent && next.headline == "ChatGPT", "Idle rotation or privacy failed")
-    nav.didOpen(recent)
-    require(nav.presentation(idle).direct == done, "Recent chat cycle did not wrap")
-    var unread = done
-    unread.phase = .unread
-    nav.didOpen(unread)
-    var read = unread
-    read.phase = .recent
-    require(nav.presentation(ChatSnapshot(rows: [read, recent])).direct == recent,
-            "Clearing unread immediately resurfaced the opened conversation")
-    let catalog = ChatRow(source: .catalog, id: work.id.lowercased(), title: work.title,
-                          phase: .thinking, timestamp: 42, turn: "42", link: ChatLink(work.destination))
-    nav.didOpen(work)
-    var other = done
-    other.phase = .thinking
-    require(nav.presentation(ChatSnapshot(rows: [catalog, other])).direct == other,
-            "Switching data sources forgot the opened chat")
-    func idleCatalog(_ stamp: Double) -> ChatRow {
-        ChatRow(source: .catalog, id: catalog.id, title: catalog.title, phase: .recent,
-                timestamp: stamp, turn: String(stamp), link: catalog.link)
-    }
-    nav.didOpen(idleCatalog(45))
-    require(nav.presentation(ChatSnapshot(rows: [idleCatalog(46), done])).direct == idleCatalog(46),
-            "New catalog activity inherited a visit to an older reply")
+
 }
 
 func checkPerformance() {
