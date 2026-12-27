@@ -2,13 +2,25 @@
 
 See which Codex chat needs you, right beside your Mac Dock. Click the widget to return to a conversation, or Option-click to see recent activity. You review and answer requests in ChatGPT.
 
-[Try the interactive demo](https://dockping.kirbybach.me) · [Build from source](#build-from-source) · [Report a bug](https://github.com/kirbybach/dockping/issues/new?template=bug.md)
+[Download for Mac](#download-for-mac) · [Try the interactive demo](https://dockping.kirbybach.me) · [Build from source](#build-from-source) · [Report a bug](https://github.com/kirbybach/dockping/issues/new?template=bug.md)
 
 [![DockPing with a fictional task beside the Dock](site/social.jpg)](https://dockping.kirbybach.me)
 
+## Download for Mac
+
+[DockPing 0.1.2 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.2-preview-arm64.zip) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.2-preview-arm64.zip.sha256)
+
+This preview requires macOS 14 or later and the ChatGPT desktop app with Codex. Unzip the download, move DockPing.app to Applications, open it and choose **Start DockPing**. Quit any earlier version before replacing it.
+
+The preview uses an ad hoc signature. Apple has not notarized it, so macOS may block the first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445) and only open apps you trust. To check this specific archive, compare the result of `shasum -a 256 DockPing-0.1.2-preview-arm64.zip` with the following value.
+
+`aae2cedd1abf0d7981c56ae97677f8759412ffa177d321ac3387e97dde38f1ca`
+
+This update restores divider drag tracking, follows app launches and brings Settings to the active desktop. Right-click the widget to check the sizing mode. To measure the Dock directly, enable **Settings → Widget → Follow live Dock resizing** and grant DockPing Accessibility access. Without it, placement is estimated.
+
 ## Build from source
 
-**0.1.0 · Source preview.** Bring an Apple silicon Mac, Xcode with the macOS 26 SDK or newer, and the ChatGPT desktop app with Codex. The deployment target is macOS 14. The development build was compiled and tested on macOS 27.2. Older releases, alternate Dock configurations and different desktop client versions need further testing. This release has no notarized installer.
+Bring an Apple silicon Mac, Xcode with the macOS 26 SDK or newer, and the ChatGPT desktop app with Codex. The deployment target is macOS 14. The development build was compiled and tested on macOS 27.2. Older releases, alternate Dock configurations and different desktop client versions need further testing. This release has no notarized installer.
 
 ```sh
 git clone https://github.com/kirbybach/dockping.git
@@ -45,6 +57,6 @@ This is an independent utility by [Kirby Bach](https://kirbybach.me). OpenAI and
 
 Run `./test.sh` for isolated SQLite, privacy, alert, link, usage and placement fixtures. Run `./test.sh --native` in a graphical Mac session for widget rendering, clicks and VoiceOver actions. The optional synthetic sidebar test reports a skip if the test process lacks Accessibility. The tests do not require your account.
 
-To update, quit the app, review the [release notes](https://github.com/kirbybach/dockping/releases), pull the latest source and repeat the build. To remove it, turn off Launch at Login, quit, move DockPing.app to the Trash and remove any grant under System Settings → Privacy & Security → Accessibility. To erase preferences, run `defaults delete com.kirbybach.DockPing` while the app is closed. Conversations stay in ChatGPT.
+To update, quit the app and replace it with a fresh download or rebuild it from the latest source. To remove it, turn off Launch at Login, quit, move DockPing.app to the Trash and remove any grant under System Settings → Privacy & Security → Accessibility. To erase preferences, run `defaults delete com.kirbybach.DockPing` while the app is closed. Conversations stay in ChatGPT.
 
 See [release checks](RELEASE.md), [security reporting](SECURITY.md) and the [MIT license](LICENSE). The license covers the code and original materials. Product names and app icons shown in contextual previews belong to their respective owners.

@@ -74,17 +74,72 @@ h1 em{font:italic 1.09em/.88 Georgia,"Times New Roman",serif;letter-spacing:-.05
 .caption button{font-weight:550;color:inherit;min-height:40px;padding:0 4px}
 .caption button:hover{text-decoration:underline;text-underline-offset:3px}
 .caption i{height:14px;width:1px;background:#fff7}
-dialog{border:0;color:var(--ink);background:#fff;border-radius:23px;padding:25px;width:min(420px,calc(100vw - 32px));box-shadow:0 24px 110px #0c232f45}
-dialog::backdrop{background:#1225355e;backdrop-filter:blur(5px)}
-.bar{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:550;color:var(--soft);margin:-6px -4px 20px 0}
-.close{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#edf1f3;color:var(--ink)}
-dialog h2{font-size:26px;letter-spacing:-.04em}
-dialog p{margin:12px 0 20px;line-height:1.45;color:var(--soft)}
-dialog .cta{width:100%;font-size:15px}
-dialog .row{width:100%;display:flex;align-items:center;justify-content:space-between;padding:20px 0;gap:5px;text-align:left;font-size:15px;font-weight:550;border-bottom:1px solid #18252d1c}
-dialog .row:last-child{border-bottom:0;padding-bottom:4px}
-.row span{font-size:13px;color:var(--soft);font-weight:450}
-.row:hover{text-decoration:underline}
+.desktop{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+.desktop>*{flex:none}
+#preview{flex:1 0 auto;height:auto;min-height:410px;background:#0b2c32}
+#land{height:calc(100% + 2px)}
+.requirements a{text-decoration:underline;text-underline-offset:3px}
+.requirements{line-height:1.6}
+.install-note{display:block;font-size:12px}
+.install-note a{font-weight:550}
+.faq code{overflow-wrap:anywhere}
+#preview:after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:#0b2c32;z-index:-1}
+body:has(dialog[open]){overflow:hidden}
+dialog{padding:0;width:min(812px,calc(100vw - 38px));max-width:none;max-height:calc(100dvh - 32px);border:0;color:#202123;background:#fff;border-radius:19px;box-shadow:0 35px 96px #07182549,0 5px 18px #07182526,0 0 0 1px #18252d20;overscroll-behavior:contain}
+dialog[open]{animation:restore .26s cubic-bezier(.18,.75,.36,1);transform-origin:74% 100%}
+@keyframes restore{from{opacity:0;transform:translateY(50px) scale(.9)}}
+dialog::backdrop{background:#0d273135;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.window{display:grid;grid-template-columns:208px minmax(0,1fr);grid-template-rows:56px auto;min-height:min(476px,75dvh);letter-spacing:-.012em}
+.traffic,.topline,.identity,.reply,.changes,.response,.buttons,.row,.demo-tools{display:flex;align-items:center}
+.traffic,#list{background:#f6f6f6;border-right:1px solid #0000000c}
+.traffic{padding-left:16px;gap:8px}
+.traffic button{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 .6px #0002;line-height:12px;font-size:12px;font-weight:650;color:transparent}
+.traffic:hover button,.traffic button:focus-visible{color:#0009}
+.close{background:#ff5f57}.minimize{background:#febc2e}.zoom{background:#28c840}
+.topline{padding:0 21px;gap:12px;justify-content:space-between}
+.topline h2{font-size:15px;font-weight:600;letter-spacing:-.025em}
+.demo-tag{font-size:12px;color:#696969;background:#f4f4f4;border-radius:20px;padding:5px 10px}
+#list{padding:10px}
+.identity{font-size:16px;gap:8px;font-weight:600;padding:0 7px}
+.identity img,.reply img{width:29px;height:29px}
+#list h3{margin:29px 10px 9px;font-size:12px;color:#727272;font-weight:500}
+.row{font-size:14px;width:100%;text-align:left;padding:11px 10px;gap:9px;border-radius:10px;justify-content:space-between}
+.row:hover{background:#eee}.row[aria-current=true]{background:#e8e8e8}
+.row span{width:8px;height:8px;border-radius:50%;background:#a0a0a0;font-size:0}
+.row [data-phase=pending]{background:#eb9323}
+.row [data-phase=running]{background:#3987ff}
+.row [data-phase=done]{background:#30b77b}
+#thread{max-width:640px;margin:auto;width:100%;padding:19px clamp(22px,4vw,48px) 30px;font-size:15px;line-height:1.5}
+#prompt{background:#f3f3f3;border-radius:22px;padding:11px 17px;max-width:89%;width:fit-content;margin:0 0 30px auto}
+.reply{gap:8px;font-size:14px;font-weight:600}
+#message{margin:9px 0 15px}
+.changes{font-size:13px;gap:9px;color:#6f6f6f;margin-bottom:24px}
+.changes code{font-size:12px;margin-right:auto}.added{color:#00854f}.removed{color:#bf3c33}
+.response{flex-wrap:wrap;gap:12px;padding:15px;border-radius:18px;border:1px solid #dfdfdf;box-shadow:0 2px 5px #00000008}
+#question{font-size:14px;font-weight:550;width:100%}
+.buttons{gap:8px;margin-left:auto}
+.buttons button,.back{border-radius:24px;background:#f2f2f2;padding:9px 16px;font-weight:550;font-size:14px}
+#finish{background:#181818;color:white}
+.buttons button:hover,.back:hover{filter:brightness(.93)}
+#finish:hover{background:#383838}
+.back{display:none}
+dialog.expanded{width:min(1080px,96vw)}
+dialog.expanded .window{min-height:85dvh}
+@media(min-width:651px){dialog.browsing{width:340px}.browsing .window{display:block;min-height:0}.browsing .traffic{height:45px}.browsing #list{padding:12px 16px 20px}.browsing .topline,.browsing #thread{display:none}.browsing .zoom{display:none}}
+@media(max-width:650px){
+.window{grid-template-columns:82px minmax(0,1fr);grid-template-rows:50px auto;min-height:0}
+.traffic{background:white;border:none;gap:7px;padding-left:13px}
+.topline{gap:5px;padding:0 12px 0 4px}.topline h2{font-size:14px}
+.demo-tag{font-size:11px;padding:3px 7px}
+#list,#thread{grid-column:1/-1}
+#thread{font-size:14px;padding:12px 17px 19px}
+#prompt{max-width:96%;margin-bottom:18px}
+#list{display:none}
+.browsing #list{display:block;padding:15px}
+.browsing #thread{display:none}
+.back{display:block;margin:18px auto 0;color:#585858;background:none;padding:4px 10px;font-size:13px}
+.changes{margin-bottom:16px}
+}
 .faq{max-width:756px;margin:0 auto;padding:clamp(60px,8vw,98px) 24px 80px}
 .faq h2{font-size:clamp(30px,4vw,43px);letter-spacing:-.055em;font-weight:590;margin-bottom:26px}
 details{border-top:1px solid #d8deda;color:var(--ink)}
@@ -102,7 +157,7 @@ footer{border-top:1px solid #d8deda;font-size:13px;line-height:1.5;color:var(--s
 @media(max-width:590px){
 header{padding:19px 20px}.brand{font-size:19px;gap:8px}.brand svg{width:33px;height:33px}nav{gap:17px;font-size:13px}
 .hero{padding-top:32px}h1{font-size:clamp(38px,11vw,60px);line-height:1.04}.lede{font-size:17px;max-width:390px;margin:19px auto 23px;padding:0 7px}
-.cta{font-size:15px;padding:14px 20px}.requirements{font-size:12px}#preview{height:420px;margin-top:-110px;padding-bottom:23px}
+.cta{font-size:15px;padding:14px 20px}.requirements{font-size:12px}#preview{min-height:370px;margin-top:-110px;padding-bottom:23px}
 .stage{--unit:min(79px,15vw)}.tile.small{display:none}
 
 .caption{margin-top:21px;gap:10px;font-size:13px}
@@ -115,17 +170,18 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 </head>
 <body>
 <noscript><style>.caption{display:none}#preview{padding-bottom:90px}.widget{pointer-events:none}</style></noscript>
+<div class="desktop">
 <header>
 <a class="brand" href="./" aria-label="DockPing home"><svg class="mark" aria-hidden="true" viewBox="0 0 40 40" width="38" height="38"><rect width="40" height="40" rx="11" fill="#141d20"/><path d="M8 21v5q0 4 4 4h16q4 0 4-4v-5" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round"/><circle cx="20" cy="15" r="6.2" fill="#b4f758"/></svg>DockPing</a>
 <nav aria-label="Main"><a href="#faq">FAQ</a><a href="https://github.com/kirbybach/dockping">GitHub <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav>
 </header>
-<main>
 <div class="hero">
 <h1>Know when your<br>agents <em>need you.</em></h1>
-<p class="lede">See which Codex chats need a reply or approval, right beside your Mac Dock. Click to jump back in.</p>
-<div class="actions"><a class="cta" href="https://github.com/kirbybach/dockping#build-from-source">
-<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 6l4 4-4 4m7 0h6"/></svg>Build from source</a></div>
-<p class="requirements">Free &amp; open source &nbsp;·&nbsp; Apple silicon</p>
+<p class="lede">See which Codex chats need a reply or approval, right beside your Mac Dock. Click the alert to jump back in.</p>
+<div class="actions"><a class="cta" href="/DockPing-0.1.2-preview-arm64.zip" download aria-describedby="requirements">
+<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M10 2v10m-4-4 4 4 4-4M3 13v3q0 1 1 1h12q1 0 1-1v-3"/></svg>Download for Mac</a></div>
+<p class="requirements" id="requirements">Free &amp; open source &nbsp;·&nbsp; Apple silicon &nbsp;·&nbsp; macOS 14+
+<span class="install-note">Unnotarized preview. macOS may block opening. <a href="#install">Install help</a></span></p>
 </div>
 <figure id="preview" aria-label="Interactive preview with fictional chats">
 <svg id="land" viewBox="0 0 1460 480" preserveAspectRatio="none" aria-hidden="true">
@@ -162,26 +218,50 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 </div>
 <button id="widget" type="button" disabled class="widget" data-state="pending" aria-haspopup="dialog">
 <span class="agent" aria-hidden="true"></span>
-<span class="tip" aria-hidden="true">Open sample chat</span>
+<span class="tip" aria-hidden="true">Open in ChatGPT · Demo</span>
 <span class="chat" aria-live="polite">Open sample chat · ChatGPT · Codex · Fix dark mode · <span class="state">Needs approval</span> · 74% usage remaining</span>
 </button>
 </div>
-<figcaption class="caption"><button id="all" aria-haspopup="dialog"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"/></svg>All sample chats</button><i aria-hidden="true"></i>
+<figcaption class="caption"><button id="all" aria-haspopup="dialog"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"/></svg>Chats</button><i aria-hidden="true"></i>
 <button id="replay"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 2v4h4M2 6a6 6 0 1 1 .6 5"/></svg>Replay alert</button></figcaption>
 </figure>
-<dialog aria-labelledby="title">
-<div class="bar">DockPing preview<button class="close" aria-label="Close preview" autofocus><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg></button></div>
-<h2 id="title">Fix dark mode</h2>
-<div id="list" hidden>
-<button class="row" data-chat="0">Fix dark mode <span id="firstStatus">Needs approval</span></button>
-<button class="row" data-chat="1">Refactor search <span>Thinking</span></button>
-<button class="row" data-chat="2">Update docs <span>Done</span></button>
 </div>
-<div id="thread"><p id="message"></p><button id="finish" class="cta">Continue demo</button></div>
+<main>
+<dialog aria-labelledby="title" aria-describedby="demo">
+<div class="window">
+<div class="traffic">
+<button class="close" aria-label="Close demo" autofocus>×</button>
+<button class="minimize" aria-label="Minimize to Dock">−</button>
+<button class="zoom" aria-label="Expand window" aria-pressed="false">+</button>
+</div>
+<div class="topline"><h2 id="title">Fix dark mode</h2><span class="demo-tag" id="demo">Demo</span></div>
+<aside id="list" aria-label="Sample chats">
+<div class="identity"><img alt="" src="/chatgpt.png"> ChatGPT</div>
+<h3>Recent chats</h3>
+<button class="row" data-chat="0">Fix dark mode<span id="firstStatus" data-phase="pending">Needs approval</span></button>
+<button class="row" data-chat="1">Refactor search<span data-phase="running">Thinking</span></button>
+<button class="row" data-chat="2">Update docs<span data-phase="done">Done</span></button>
+</aside>
+<div id="thread">
+<p id="prompt"></p>
+<div class="reply"><img src="/chatgpt.png" alt="">Codex</div>
+<p id="message" aria-live="polite"></p>
+<div class="changes"><code id="file"></code><span class="added"></span><span class="removed"></span></div>
+<div class="response">
+<p id="question">Can I run the visual tests?</p>
+<div class="buttons"><button id="later">Later</button><button id="finish">Run tests</button></div>
+</div>
+<button class="back">View sample chats</button>
+</div>
+</div>
 </dialog>
+
 <section id="faq" class="faq" aria-labelledby="q">
-<h2 id="q">Before you build</h2>
-<details><summary>How do I get DockPing?</summary><p>The app targets macOS 14 or later on Apple silicon. You’ll need the ChatGPT desktop app with Codex and Xcode with the macOS 26 SDK or newer. Follow the <a href="https://github.com/kirbybach/dockping#build-from-source">build instructions on GitHub</a> to compile the app on your Mac. This release is source only.</p></details>
+<h2 id="q">Getting started</h2>
+<details id="install"><summary>How do I install DockPing?</summary>
+<p>Download the ZIP, unzip it and move DockPing to Applications. Open it and choose <strong>Start DockPing</strong>. You’ll need the ChatGPT desktop app with Codex on an Apple silicon Mac running macOS 14 or newer.</p>
+<p>Preview 0.1.2 has an ad hoc signature and hasn’t been notarized by Apple. If macOS blocks it, read <a href="https://support.apple.com/en-us/102445">Apple’s first-launch guidance</a>. Only open software you trust. You can also <a href="https://github.com/kirbybach/dockping#build-from-source">build from source</a>.</p>
+<p><a href="/DockPing-0.1.2-preview-arm64.zip.sha256" download>Download the SHA-256 checksum</a> or compare it with the value in the <a href="https://github.com/kirbybach/dockping#download-for-mac">README</a>.</p></details>
 <details><summary>What happens when an agent needs me?</summary><p>DockPing puts waiting chats first. Click the widget to jump to the conversation, or Option-click to see the list. If DockPing can’t verify a link, it opens the desktop app instead. You always review and respond there.</p></details>
 <details><summary>Does it need Accessibility access?</summary><p>Basic status checks work without it. Optional checks use Accessibility to look for visible prompts and sidebar status labels. You can turn access off in System Settings. Some requests may be missed, so keep the app’s own notifications on.</p></details>
 <details><summary>What does it read?</summary><p>DockPing checks local Codex activity records in read-only mode. Chat titles are hidden by default. Optional question detection checks for unanswered requests. If you turn on the usage ring, the signed-in Codex client fetches your account limits and usage. You can keep that off and still get alerts.</p></details>
@@ -193,6 +273,12 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 const find = selector => document.querySelector(selector);
 const dialog = find("dialog"), widget = find("#widget"), agent = find(".agent");
 const rows = [...document.querySelectorAll("[data-chat]")];
+function revealHelp() {
+  if (location.hash === "#install") find("#install").open = true;
+}
+find('a[href="#install"]').addEventListener("click", () => find("#install").open = true);
+window.addEventListener("hashchange",revealHelp);
+revealHelp();
 const statuses = { pending:"Needs approval", running:"Thinking", done:"Done" };
 let selected, alertTimer, finishTimer;
 
@@ -204,32 +290,58 @@ function setStatus(state) {
     void agent.offsetWidth;
     agent.classList.add("ping");
   }
-  if (selected === 0 && dialog.open) showThread(0);
+  find("#firstStatus").dataset.phase = state;
+  if (selected === 0 && dialog.open) renderThread(0);
 }
-function show(title, list) {
-  find("#title").textContent = title;
-  find("#list").hidden = !list;
-  find("#thread").hidden = list;
+const samples = [
+  ["Fix the text contrast in dark mode.", "Theme.swift", "+12", "−4"],
+  ["Split search into smaller functions.", "Search.swift", "+28", "−19"],
+  ["Add the new install steps to the README.", "README.md", "+8", "−3"]
+];
+function showWindow(list) {
+  dialog.classList.toggle("browsing", list);
   if (!dialog.open) dialog.showModal();
+  if (list) rows[0].focus();
   else find(".close").focus();
 }
 function showAll() {
   selected = null;
-  show("Sample chats", true);
+  find("#title").textContent = "Sample chats";
+  rows.forEach(row => row.removeAttribute("aria-current"));
+  showWindow(true);
+}
+function renderThread(index) {
+  const state = widget.dataset.state;
+  const first = {
+    pending:"I updated the text colors in dark mode. I’d like to check both themes before I finish.",
+    running:"I’m checking the new colors against the light and dark snapshots.",
+    done:"Both visual tests passed. The text is easier to read in dark mode and the light theme is unchanged."
+  };
+  const messages = [first[state], "I’m separating the search filters from the ranking logic so each can be tested on its own.", "I added the download link, installation steps and system requirements."];
+  const [prompt, file, plus, minus] = samples[index];
+  find("#title").textContent = rows[index].firstChild.textContent.trim();
+  rows.forEach((row,i) => row.setAttribute("aria-current", String(i === index)));
+  find("#prompt").textContent = prompt;
+  find("#file").textContent = file;
+  find(".added").textContent = plus;
+  find(".removed").textContent = minus;
+  find("#message").textContent = messages[index];
+  const approval = index === 0 && state === "pending";
+  find("#question").hidden = find("#later").hidden = !approval;
+  find("#finish").textContent = approval ? "Run tests" : "Back to Dock";
 }
 function showThread(index) {
   selected = index;
-  const state = widget.dataset.state;
-  const first = {
-    pending:"The colors are updated. Can I run the visual tests? In the app, this click opens the conversation so you can decide there.",
-    running:"Checking the new colors on light and dark backgrounds. You can switch back to your editor while the tests run.",
-    done:"The new dark mode colors passed the visual tests."
-  };
-  const messages = [first[state], "Splitting the search code into smaller functions. No action needed.", "Updated the installation steps and checked the links."];
-  find("#message").textContent = messages[index];
-  find("#finish").textContent = index === 0 && state === "pending" ? "Simulate a reply" : "Back to the Dock";
-  show(rows[index].firstChild.textContent.trim(),false);
+  renderThread(index);
+  showWindow(false);
 }
+find(".back").onclick = showAll;
+find(".minimize").onclick = find("#later").onclick = () => dialog.close();
+find(".zoom").onclick = () => {
+  const expanded = dialog.classList.toggle("expanded");
+  find(".zoom").setAttribute("aria-pressed", String(expanded));
+  find(".zoom").setAttribute("aria-label", expanded ? "Restore window" : "Expand window");
+};
 function replay() {
   clearTimeout(finishTimer);
   clearTimeout(alertTimer);

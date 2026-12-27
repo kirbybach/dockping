@@ -7,6 +7,11 @@ final class DockPanel: NSObject {
     var onOpen: ((ChatRow?) -> Void)?
     var onList: (() -> Void)?
     var onSettings: (() -> Void)?
+    var sizingStatus: String {
+        if !followRequested { return "Pointer sizing" }
+        if !LiveDockRow.permitted { return "Pointer sizing · Accessibility needed for live measurements" }
+        return row.latest == nil ? "Pointer sizing" : "Live Dock sizing active"
+    }
     var isVisible: Bool { panel.isVisible && slide.end == 1 }
 
     private let view = ChatSummary(frame: .zero)
@@ -23,15 +28,24 @@ final class DockPanel: NSObject {
     private var shelf = CGRect.zero
     private var target: CGRect?
     private var link: CADisplayLink?
-    private var timer: Timer?
+    private var running = false
+    private var heartbeat: Timer?
+    private var lastSettingsCheck = 0.0
     private var globalMonitor: Any?
     private var localMonitor: Any?
     private var watchUntil = 0.0
     private var left = false
+    private var overflowed = false
     private var useAX = false
     private var overDock = false
     private var atEdge = false
-    private var dragPreference: CGFloat?
+    private let dockSettings = UserDefaults(suiteName: "com.apple.dock")
+    private var lastPreferenceCheck = 0.0
+    private var dragOrigin: CGFloat?
+    private var release: DockRelease?
+    private var resizeSamples = ResizeSamples()
+    private var pendingLaunches: [String:Double] = [:]
+    private var followRequested = false
     private var trackingMenu = false
     private var reduced: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
     private var interval: Double { 1 / Double(max(60,screen?.maximumFramesPerSecond ?? 60)) }
@@ -43,7 +57,15 @@ final class DockPanel: NSObject {
         view.onShow = { [weak self] in self?.onList?() }
         view.onMenu = { [weak self] event in self?.showMenu(event) }
         view.hoverChanged = { [weak self] in self?.updateLabel() }
-        row.changed = { [weak self] _ in self?.evaluate() }
+        row.changed = { [weak self] measured in
+            guard let self else { return }
+            if let measured {
+                self.dock.iconSize = DockMetrics.tile(forHeight: measured.height)
+                self.release = nil
+            }
+            if measured == nil && !self.divider.active { self.refresh() }
+            else { self.evaluate() }
+        }
         row.motion = { [weak self] fraction, rising in
             guard let self, self.dock.autoHide else { return }
             self.evaluate(motion: (fraction,rising))
@@ -58,12 +80,11 @@ final class DockPanel: NSObject {
             current.rows.first?.phase != view.snapshot.rows.first?.phase
         view.snapshot = current
         view.usage = settings.usage ? usage?.limiting(at: Date()) : nil
+        let layoutChanged = left != settings.left || followRequested != settings.accessibility
         left = settings.left
-        let previous = useAX
-        useAX = settings.accessibility && LiveDockRow.permitted
-        if !useAX && previous { row.reset() }
-        if timer == nil { start() }
-        else { refresh() }
+        followRequested = settings.accessibility
+        if !running { start() }
+        else if layoutChanged { refresh() }
         if changed || !settings.bounce { attention = ChatAttention(); view.setIconLift(0) }
         // A request while hidden belongs in the menu bar. Do not unhide a
         // user's auto-hidden Dock or replay the alert on the next reveal.
@@ -76,9 +97,10 @@ final class DockPanel: NSObject {
     }
 
     func hide() {
-        guard timer != nil else { return }
-        timer?.invalidate()
-        timer = nil
+        guard running else { return }
+        running = false
+        heartbeat?.invalidate()
+        heartbeat = nil
         if let globalMonitor { NSEvent.removeMonitor(globalMonitor) }
         if let localMonitor { NSEvent.removeMonitor(localMonitor) }
         globalMonitor = nil
@@ -103,23 +125,51 @@ final class DockPanel: NSObject {
         geometry.reset()
         row.reset()
         divider = DockDivider()
-        dragPreference = nil
+        dragOrigin = nil
+        release = nil
+        resizeSamples = ResizeSamples()
+        pendingLaunches.removeAll()
         follow = DockFollow()
         slide = Slide()
         attention = ChatAttention()
         target = nil
+        overflowed = false
         watchUntil = 0
         overDock = false
         atEdge = false
         closePanel()
     }
 
+    // Pointer approach, app lifecycle and the display link wake the Dock
+    // immediately. Idle checks only reconcile missed events and settings.
+    private func scheduleHeartbeat() {
+        guard running, heartbeat == nil else { return }
+        let idle = !isVisible && !overDock && !divider.active
+        let interval = idle ? 0.65 : (divider.needsSample || overDock ? 0.085 : 0.24)
+        let timer = Timer(timeInterval: interval, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.running else { return }
+                self.heartbeat = nil
+                if self.link == nil {
+                    self.refreshSize(at: CACurrentMediaTime())
+                    self.evaluate()
+                }
+                self.scheduleHeartbeat()
+            }
+        }
+        timer.tolerance = interval*0.12
+        RunLoop.main.add(timer, forMode: .common)
+        heartbeat = timer
+    }
+
     private func start() {
+        running = true
         NotificationCenter.default.addObserver(self, selector: #selector(displayChanged),
             name: NSApplication.didChangeScreenParametersNotification, object: nil)
         for event in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didWakeNotification,
-                      NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
-            NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(refresh),
+                      NSWorkspace.willLaunchApplicationNotification, NSWorkspace.didLaunchApplicationNotification,
+                      NSWorkspace.didTerminateApplicationNotification, NSWorkspace.didActivateApplicationNotification] {
+            NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(workspaceChanged(_:)),
                 name: event, object: nil)
         }
         let events: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDown, .leftMouseUp, .leftMouseDragged, .rightMouseDragged]
@@ -128,13 +178,8 @@ final class DockPanel: NSObject {
             self?.pointer($0)
             return $0
         }
-        let heartbeat = Timer(timeInterval: 1.2, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refresh() }
-        }
-        heartbeat.tolerance = 0.18
-        timer = heartbeat
-        RunLoop.main.add(heartbeat, forMode: .common)
         displayChanged()
+        scheduleHeartbeat()
     }
 
     @objc private func displayChanged() {
@@ -146,30 +191,132 @@ final class DockPanel: NSObject {
         refresh()
     }
 
-    @objc private func refresh() {
-        guard timer != nil else { return }
+    @objc private func workspaceChanged(_ note: Notification) {
+        if let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+           let id = app.bundleIdentifier {
+            if id == "com.apple.dock" { reset() }
+            if note.name == NSWorkspace.willLaunchApplicationNotification && app.activationPolicy == .regular {
+                pendingLaunches[id] = CACurrentMediaTime()+3
+            }
+            if note.name == NSWorkspace.didTerminateApplicationNotification ||
+               note.name == NSWorkspace.didLaunchApplicationNotification {
+                pendingLaunches.removeValue(forKey: id)
+            }
+        } else if note.name == NSWorkspace.didWakeNotification { reset() }
+        refresh()
+        if note.name != NSWorkspace.didActivateApplicationNotification { watchRow(for: 0.9) }
+    }
+
+    private func refresh() {
+        guard running else { return }
+        lastSettingsCheck = CACurrentMediaTime()
         let previous = dock
-        if !divider.active { dock = DockMetrics.read() }
+        let now = CACurrentMediaTime()
+        pendingLaunches = pendingLaunches.filter { $0.value > now }
+        dock = DockMetrics.read(launching: Set(pendingLaunches.keys))
+        if divider.active || release != nil { dock.iconSize = previous.iconSize }
         if previous.orientation != dock.orientation || previous.autoHide != dock.autoHide { reset() }
         guard dock.orientation == "bottom" else { return }
-        if !dock.autoHide, let reserved = NSScreen.screens.first(where: { $0.visibleFrame.minY - $0.frame.minY >= 32 }),
-           reserved.frame != screen?.frame {
-            reset()
+        if !dock.autoHide, let reserved = NSScreen.screens.first(where: { $0.visibleFrame.minY - $0.frame.minY >= 32 }) {
+            if reserved.frame != screen?.frame { reset() }
             screen = reserved
         }
-        if useAX && !LiveDockRow.permitted { useAX = false; row.reset() }
+        // Consent can be granted or revoked while Settings stays open.
+        let permitted = followRequested && LiveDockRow.permitted
+        if !permitted && useAX { row.reset() }
+        useAX = permitted
+        if let measured = row.latest { dock.iconSize = DockMetrics.tile(forHeight: measured.height) }
         let changed = dock.iconCount != previous.iconCount || dock.iconSize != previous.iconSize
         watchRow(for: changed ? 0.75 : 0)
         evaluate()
     }
 
     private func watchRow(for duration: Double) {
-        guard useAX, let screen else { return }
+        guard useAX, dock.orientation == "bottom", let screen else { return }
         row.watch(on: screen.frame, primaryTop: NSScreen.screens.first?.frame.maxY ?? screen.frame.maxY, for: duration)
     }
 
+    private var preferredSize: CGFloat {
+        let value = dockSettings?.double(forKey: "tilesize") ?? 0
+        return (16...DockMetrics.maximumTile).contains(value) ? value : dock.iconSize
+    }
+
+    private func refreshSize(at now: Double) {
+        if now-lastSettingsCheck > 4 && !divider.active { refresh() }
+        // The Dock may take ownership of the drag. Keep sampling the divider
+        // on the display clock even if mouseDragged events stop arriving.
+        let down = NSEvent.pressedMouseButtons & 1 != 0
+        if divider.needsSample || (down && isVisible) {
+            followResize(at: NSEvent.mouseLocation, down: down, now: now)
+        }
+        let projected = resizeSamples.take()
+        if divider.active || release != nil || (down && overDock && isVisible) {
+            watchRow(for: 0.22)
+        } else if (isVisible || !dock.autoHide) && now-lastPreferenceCheck > 0.08 {
+            watchRow(for: 0)
+        }
+        if row.latest != nil {
+            // A saved preference can lag or describe the unconstrained tile
+            // size. It must never displace a row that macOS is still reporting.
+            release = nil
+            if now-lastPreferenceCheck > 0.08 { lastPreferenceCheck = now }
+            return
+        }
+        if divider.active {
+            if let projected { adoptSize(projected) }
+            return
+        }
+        guard release != nil || now-lastPreferenceCheck > 0.012 else { return }
+        lastPreferenceCheck = now
+        let saved = preferredSize
+        if release?.waiting(for: saved, at: now) == true {
+            if let projected { adoptSize(projected) }
+            return
+        }
+        adoptSize(saved)
+        release = nil
+    }
+
+    private func adoptSize(_ size: CGFloat) {
+        guard dock.iconSize != size else { return }
+        dock.iconSize = size
+    }
+
+    private func followResize(at p: NSPoint, down: Bool, now: Double, deltaY: CGFloat = 0) {
+        guard dock.orientation == "bottom" else { return }
+        let wasActive = divider.active
+        let wasHovering = divider.hovering
+        if wasActive && !down {
+            // The release can arrive between ticks. Include its last movement
+            // if the system hasn't published a final frame or preference yet.
+            if let last = divider.projectedSize(at: p.y, preference: preferredSize) { resizeSamples.submit(last) }
+        }
+        let size = divider.update(p, down: down, visible: isVisible,
+                                  dock: dock, shelf: shelf, preference: preferredSize, deltaY: deltaY)
+        if let size {
+            if !wasActive {
+                dragOrigin = dock.iconSize
+                release = nil
+                watchRow(for: 0.32)
+                label.hide()
+            }
+            watchUntil = max(watchUntil, now+0.25)
+            animate()
+            resizeSamples.submit(size)
+        } else if wasActive {
+            release = DockRelease(original: dragOrigin ?? dock.iconSize, released: now)
+            dragOrigin = nil
+            watchUntil = max(watchUntil,now+0.4)
+        } else if divider.hovering && isVisible {
+            // The Dock can consume the entire gesture, including button-down.
+            // Sample at refresh rate before it moves away from the press point.
+            if !wasHovering { watchRow(for: 0.15) }
+            animate()
+        }
+    }
+
     private func pointer(_ event: NSEvent) {
-        guard timer != nil, dock.orientation == "bottom", let screen else { return }
+        guard running, dock.orientation == "bottom", let screen else { return }
         let p = NSEvent.mouseLocation
         if !screen.frame.contains(p), let next = NSScreen.screens.first(where: { $0.frame.contains(p) }),
            p.y <= next.frame.minY+2, dock.autoHide {
@@ -180,22 +327,19 @@ final class DockPanel: NSObject {
             screen.frame.insetBy(dx:-1,dy:-1).contains(p)
         if !over && !overDock && !divider.needsSample && !atEdge { return }
         let edge = over && p.y <= screen.frame.minY+1.5
+        let now = CACurrentMediaTime()
         let previous = divider.active
-        // Feed back only preferences actually published by macOS. Reusing
-        // the predicted size as the preference adds drift on each drag.
-        if !previous { dragPreference = dock.iconSize }
         let down = event.type == .leftMouseDown || event.type == .leftMouseDragged ||
             (event.type == .mouseMoved && NSEvent.pressedMouseButtons & 1 != 0)
-        if let size = divider.update(p, down:down, visible:isVisible, dock:dock, shelf:shelf,
-                                     preference:dragPreference ?? dock.iconSize, deltaY:event.type == .leftMouseDragged ? event.deltaY : 0),
-           row.latest == nil {
-            dock.iconSize = size
+        if event.type == .leftMouseDown && !divider.active {
+            followResize(at: p, down: false, now: now)
         }
-        if edge != atEdge || over != overDock || previous || divider.active {
+        followResize(at: p, down: down, now: now, deltaY: event.type == .leftMouseDragged ? event.deltaY : 0)
+        if edge != atEdge || over != overDock || previous != divider.active {
             overDock = over
             atEdge = edge
             let duration = edge ? max(0.75, dock.delay+dock.duration+0.26) : max(0.36,speed+0.16)
-            watchUntil = CACurrentMediaTime()+duration
+            watchUntil = max(watchUntil,now+duration)
             watchRow(for: duration)
             evaluate()
             animate()
@@ -203,7 +347,7 @@ final class DockPanel: NSObject {
     }
 
     private func evaluate(motion: (fraction: CGFloat, rising: Bool)? = nil, draw: Bool = true) {
-        guard timer != nil, let screen, dock.orientation == "bottom" else { return }
+        guard running, let screen, dock.orientation == "bottom" else { return }
         let now = CACurrentMediaTime()
         let p = NSEvent.mouseLocation
         let frame = screen.frame
@@ -211,13 +355,19 @@ final class DockPanel: NSObject {
         // A normally pinned Dock can still be hidden in a full-screen Space.
         let pinned = !dock.autoHide && reserved >= 32
         let sample: DockSample
-        if pinned { sample = DockSample(visible:true) }
-        else if let lift = row.lastLift { sample = DockSample(visible:lift > 0, changedAt:now) }
-        else {
-            sample = geometry.sample(on:frame,now:now) { [weak self] _ in self?.evaluate() }
+        if let lift = row.lastLift {
+            sample = DockSample(visible:pinned || lift > 0, changedAt:now)
+        } else {
+            let observed = geometry.sample(on:frame,now:now) { [weak self] _ in self?.evaluate() }
+            sample = pinned ? DockSample(visible:true, bounds:observed.bounds) : observed
         }
-        shelf = row.latest ?? sample.bounds ?? dock.estimatedShelf(on:frame, visible:screen.visibleFrame, resizing:divider.active)
-        target = dock.widgetFrame(shelf:shelf, visible:screen.visibleFrame, left:left)
+        // A window sample can lag a divider drag. Use measured glass only
+        // if it is the centered row on this display, never a fullscreen host.
+        let resizing = divider.active || release != nil
+        let actual = resizing ? nil : sample.centeredShelf(on:frame, reserved:pinned ? reserved : nil)
+        shelf = row.latest ?? actual ?? dock.estimatedShelf(on:frame, visible:screen.visibleFrame, resizing:resizing)
+        target = dock.widgetFrame(shelf:shelf, visible:screen.visibleFrame, left:left, overflowed:overflowed)
+        overflowed = target == nil
         guard let target else {
             closePanel()
             slide = Slide()
@@ -261,10 +411,13 @@ final class DockPanel: NSObject {
 
     @objc private func tick(_ sender: CADisplayLink) {
         let now = CACurrentMediaTime()
-        if now < watchUntil && (dock.autoHide || divider.active || slide.end == 0) { evaluate(draw:false) }
+        refreshSize(at: now)
+        evaluate(draw:false)
         let time = min(now+interval,max(now,sender.targetTimestamp))
         render(at:time)
-        if now >= watchUntil && time >= slide.began+slide.duration && !attention.animating(at:time) {
+        let waitingForDrag = divider.hovering && isVisible
+        if now >= watchUntil && time >= slide.began+slide.duration && !attention.animating(at:time)
+            && !waitingForDrag && !divider.active && release == nil {
             sender.invalidate()
             if sender === link { link = nil }
         }
@@ -279,6 +432,9 @@ final class DockPanel: NSObject {
         }
         if !reduced { frame.origin.y -= ((frame.height+10)*(1-t)).rounded() }
         let opacity = reduced ? t : 1
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
         panel.present(frame, resizingOn: divider.active && t == 1 ? screen?.frame : nil)
         if panel.alphaValue != opacity { panel.alphaValue = opacity }
         let pass = panel.usingResizeArea || t < 0.55
@@ -302,6 +458,7 @@ final class DockPanel: NSObject {
         label.hide()
         let menu = NSMenu()
         menu.addItem(withTitle:"All Chats", action:#selector(listAction), keyEquivalent:"").target = self
+        menu.addItem(.sectionHeader(title:sizingStatus))
         menu.addItem(withTitle:"DockPing Settings…", action:#selector(settingsAction), keyEquivalent:"").target = self
         NSMenu.popUpContextMenu(menu, with:event, for:view)
         trackingMenu = false

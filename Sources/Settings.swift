@@ -1,3 +1,4 @@
+import ApplicationServices
 import ServiceManagement
 import SwiftUI
 
@@ -41,12 +42,60 @@ struct SampleWidget: NSViewRepresentable {
   func updateNSView(_ view: NSView, context: Context) {}
 }
 
+/// Keep the hosting view at its intrinsic size before ordering this accessory
+/// app's window. A visible Dock widget says nothing about Settings visibility.
+@MainActor
+final class PreferencesWindow {
+  let panel: NSPanel
+  let welcome: Bool
+
+  init(model: Options, welcome: Bool) {
+    self.welcome = welcome
+    let panel = NSPanel(contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView],
+                        backing: .buffered, defer: false)
+    self.panel = panel
+    panel.title = welcome ? "Welcome to DockPing" : "DockPing Settings"
+    panel.titleVisibility = .hidden
+    panel.titlebarAppearsTransparent = true
+    panel.hidesOnDeactivate = false
+    panel.isReleasedWhenClosed = false
+    panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+    let host = NSHostingView(rootView: Preferences(model: model, welcome: welcome) {
+      [weak panel] in panel?.close()
+    })
+    host.safeAreaRegions = []
+    panel.contentView = host
+    panel.setContentSize(host.fittingSize)
+    panel.center()
+  }
+
+  func present() {
+    if panel.isMiniaturized { panel.deminiaturize(nil) }
+    let pointer = NSEvent.mouseLocation
+    if let screen = NSScreen.screens.first(where: { $0.frame.contains(pointer) }),
+       !panel.isVisible || !screen.visibleFrame.intersects(panel.frame) {
+      let bounds = screen.visibleFrame
+      panel.setFrameOrigin(NSPoint(x: (bounds.midX - panel.frame.width/2).rounded(),
+                                   y: (bounds.midY - panel.frame.height/2).rounded()))
+    }
+    NSApp.activate()
+    panel.makeKeyAndOrderFront(nil)
+    panel.orderFrontRegardless()
+  }
+}
+
 struct Preferences: View {
   @ObservedObject var model: Options
   let welcome: Bool
   let complete: () -> Void
-  private var wantsAccess: Bool {
-    model.settings.controls || model.settings.sidebar || model.settings.accessibility
+  private var accessButton: some View {
+    Button("Open Accessibility Settings…") {
+      if !LiveDockRow.permitted {
+        _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
+      }
+      NSWorkspace.shared.open(URL(string:
+        "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
+    }
   }
   var body: some View {
     VStack(spacing: 16) {
@@ -108,6 +157,17 @@ struct Preferences: View {
                 Text("Left").tag(true)
                 Text("Right").tag(false)
               }
+              Toggle("Follow live Dock resizing", isOn: $model.settings.accessibility)
+              if model.settings.accessibility && !model.consent {
+                Text("Allow DockPing in Accessibility for precise placement. Until then the Dock size is estimated.")
+                  .font(.callout).foregroundStyle(.secondary)
+                accessButton
+              } else if !model.settings.accessibility {
+                Text("Turn on for precise placement using Accessibility. Otherwise the Dock size is estimated.")
+                  .font(.callout).foregroundStyle(.secondary)
+              }
+            }
+            Section {
               Toggle("Only show when a chat needs me", isOn: $model.settings.quiet)
               Toggle("Bounce for new requests", isOn: $model.settings.bounce)
               Toggle(
@@ -138,15 +198,8 @@ struct Preferences: View {
             Section("Optional Accessibility checks") {
               Toggle("Check visible prompt buttons", isOn: $model.settings.controls)
               Toggle("Read visible sidebar status labels", isOn: $model.settings.sidebar)
-              Toggle("Follow live Dock resizing", isOn: $model.settings.accessibility)
-              if wantsAccess && !model.consent {
-                Button("Open Accessibility Settings…") {
-                  NSWorkspace.shared.open(
-                    URL(
-                      string:
-                        "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
-                    )!)
-                }
+              if (model.settings.controls || model.settings.sidebar) && !model.consent {
+                accessButton
               }
             }
           }

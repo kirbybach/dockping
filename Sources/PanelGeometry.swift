@@ -119,16 +119,138 @@ struct DockMetrics {
 
     /// The single-widget case of the Dock layout. Never wrap this widget
     /// into application content. The menu bar remains available on overflow.
-    func widgetFrame(shelf: CGRect, visible: CGRect, left: Bool) -> CGRect? {
+    func widgetFrame(shelf: CGRect, visible: CGRect, left: Bool, overflowed: Bool = false) -> CGRect? {
         guard orientation == "bottom" else { return nil }
+        let ids = [0]
+        return WidgetPlacer(dock:self, shelf:shelf, screen:visible, visible:visible, dockGap:8, spacing:8)
+            .frames(left:left ? ids : [], right:left ? [] : ids, detail:0,
+                    overflowed:overflowed ? [0] : [])[0]
+    }
+}
+
+/// Keep the inner edge anchored. Compact widgets stay beside a bottom Dock.
+/// Rows are available for vertical Docks and clients without compact controls.
+struct WidgetPlacer {
+    let dock: DockMetrics
+    let shelf: CGRect
+    let screen: CGRect
+    let visible: CGRect
+    let dockGap: CGFloat
+    let spacing: CGFloat
+
+    func frames<ID: Hashable>(left: [ID], right: [ID], detail: ID? = nil, overflowed: Set<ID> = [], compact: Set<ID> = [], requested: [ID:Int] = [:]) -> [ID:CGRect] {
+        guard !left.isEmpty || !right.isEmpty else { return [:] }
         let h = max(32, shelf.height.rounded())
         let ideal = max(172, round(324*h/78))
-        let gap = round(8 + magnified*0.42)
-        let edge = left ? floor(shelf.minX-gap) : ceil(shelf.maxX+gap)
-        let available = left ? edge-ceil(visible.minX+8) : floor(visible.maxX-8)-edge
-        guard available >= max(40,h) else { return nil }
-        let width = available < h+66 ? max(40,h) : min(ideal,available)
-        return CGRect(x:left ? edge-width : edge, y:shelf.minY.rounded(), width:width, height:h)
+        let minimum = max(165,ceil(h*1.85))
+        let gap = max(3, round(dockGap + dock.magnified*0.42))
+        let between = max(3, spacing.rounded())
+        var result = [ID:CGRect]()
+        var low = ceil(visible.minX+8), high = floor(visible.maxX-8)
+        let bottom = dock.orientation == "bottom"
+        if dock.orientation == "left" { low = max(low,ceil(screen.minX+dock.iconSize+20+gap)) }
+        if dock.orientation == "right" { high = min(high,floor(screen.maxX-dock.iconSize-20-gap)) }
+        func capacity(_ space: CGFloat) -> Int {
+            max(0,Int(floor((space+between)/(minimum+between))))
+        }
+        func fit(_ space: CGFloat, count: Int) -> CGFloat {
+            min(ideal,floor((space+between)/CGFloat(count))-between)
+        }
+        func place(_ group: [ID], left: Bool) -> [ID] {
+            guard bottom else { return group }
+            let edge = left ? floor(shelf.minX-gap) : ceil(shelf.maxX+gap)
+            let space = left ? edge-low : high-edge
+            if let detail, !group.isEmpty {
+                // Expand only after clearing the boundary by a few points.
+                // A squeezed-out widget remains available from the menu bar.
+                let icon = max(40, h)
+                var remaining = space
+                var selected = Set<ID>()
+                for id in group.filter({ $0 == detail }) + group.filter({ $0 != detail }) {
+                    let cost = icon + (selected.isEmpty ? 0 : between)
+                    guard remaining >= cost + (overflowed.contains(id) ? 8 : 0) else { continue }
+                    selected.insert(id)
+                    remaining -= cost
+                }
+                let members = group.filter(selected.contains)
+                guard !members.isEmpty else { return [] }
+                var widths = Array(repeating: icon, count: members.count)
+                let flexible = members.indices.filter { !compact.contains(members[$0]) }
+                let pool = remaining + icon * CGFloat(flexible.count)
+                if !flexible.isEmpty && pool >= minimum * CGFloat(flexible.count) {
+                    // Honor shorter requests first, then share space that
+                    // remains. No widget can push the center away from macOS.
+                    func goal(_ i: Int) -> CGFloat {
+                        guard let request = requested[members[i]], request > 0 else { return max(minimum,ideal) }
+                        return max(minimum, round(CGFloat(request) * h / 78))
+                    }
+                    if requested.isEmpty {
+                        let share = min(ideal,floor(pool / CGFloat(flexible.count)))
+                        for i in flexible { widths[i] = share }
+                    } else {
+                        var room = pool
+                        for (rank,i) in flexible.sorted(by: { goal($0) < goal($1) }).enumerated() {
+                            widths[i] = min(goal(i), floor(room / CGFloat(flexible.count - rank)))
+                            room -= widths[i]
+                        }
+                    }
+                } else {
+                    for i in flexible.sorted(by: { members[$0] == detail && members[$1] != detail }) {
+                        let increment = min(max(0, minimum-icon), remaining)
+                        remaining -= increment
+                        widths[i] += increment
+                    }
+                }
+                var cursor = edge
+                for (id, w) in zip(members, widths) {
+                    result[id] = CGRect(x: left ? cursor-w : cursor, y: shelf.minY.rounded(), width: w, height: h)
+                    cursor += (left ? -1 : 1)*(w+between)
+                }
+                return []
+            }
+            let count = min(group.count,capacity(space))
+            guard count > 0 else { return group }
+            let width = fit(space,count:count)
+            for (i,id) in group.prefix(count).enumerated() {
+                let offset = CGFloat(i)*(width+between)
+                result[id] = CGRect(x: left ? edge-offset-width : edge+offset, y: shelf.minY.rounded(),
+                                    width: width, height: h)
+            }
+            return Array(group.dropFirst(count))
+        }
+
+        let overflowLeft = place(left,left:true)
+        let overflowRight = place(right,left:false)
+        let overflow = Array(overflowLeft.reversed()) + overflowRight
+        guard !overflow.isEmpty else { return result }
+        let space = high-low
+        let perRow = max(1, capacity(space))
+        let rows = (overflow.count+perRow-1)/perRow
+        let base = bottom ? ceil(shelf.maxY + min(gap, max(3,visible.maxY-shelf.maxY-h-8))) : screen.minY+5
+        let rowHeight = max(1,min(h,floor((visible.maxY-base-8+between)/CGFloat(rows))-between))
+        for first in stride(from: 0, to: overflow.count, by: perRow) {
+            let count = min(overflow.count-first,perRow)
+            let width = max(1,fit(space,count:count))
+            let row = overflow[first..<(first+count)]
+            let widths = row.map { id -> CGFloat in
+                if compact.contains(id) { return min(width,max(40,rowHeight)) }
+                guard let request = requested[id], request > 0 else { return width }
+                return min(width,ceil(CGFloat(request) * rowHeight / 78))
+            }
+            let total = widths.reduce(0,+)+CGFloat(count-1)*between
+            let x: CGFloat
+            if !bottom { x = dock.orientation == "left" ? low : high-total }
+            else if left.isEmpty || right.isEmpty, total < space/2 {
+                x = right.isEmpty ? floor((low+high)/2)-total : ceil((low+high)/2)
+            } else { x = floor((low+high-total)/2) }
+            let y = base + CGFloat(first/perRow)*(rowHeight+between)
+            var cursor = x
+            for (id,itemWidth) in zip(row,widths) {
+                result[id] = CGRect(x:cursor,y:y,width:itemWidth,height:rowHeight)
+                cursor += itemWidth+between
+            }
+        }
+        return result
     }
 }
 
@@ -214,12 +336,32 @@ struct DockRelease {
     }
 }
 
+/// An event stream can run much faster than the display. The next frame takes
+/// the newest sample only. AppKit then receives one position and size together.
+struct ResizeSamples {
+    private var pending: CGFloat?
+    mutating func submit(_ size: CGFloat) { pending = size }
+    mutating func take() -> CGFloat? {
+        defer { pending = nil }
+        return pending
+    }
+}
+
 // The system Dock normally owns a screen-sized, level-20 window. Its on-screen bit
 // changes even when its frame stays fixed. nil means we have no trustworthy observation.
 struct DockSample {
     var visible: Bool?
     var bounds: NSRect?
     var changedAt: CFTimeInterval = 0
+
+    func centeredShelf(on screen: CGRect, reserved: CGFloat?) -> CGRect? {
+        guard visible == true, let bounds, screen.contains(bounds),
+              abs(bounds.midX - screen.midX) <= 1,
+              abs(bounds.minY - screen.minY - 5) <= 1,
+              (32...150).contains(bounds.height), bounds.width >= 40 else { return nil }
+        if let reserved, abs(bounds.maxY - screen.minY - reserved) > 1 { return nil }
+        return bounds
+    }
 }
 
 final class DockGeometry {

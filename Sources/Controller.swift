@@ -41,7 +41,7 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private var attention = ChatAttention()
   private var current = ChatSnapshot()
   private var status: NSStatusItem!
-  private var window: NSWindow?
+  private var preferencesWindow: PreferencesWindow?
   private var pid: pid_t?
   private var visibility: Bool?
   private var visibilityTimer: Timer?
@@ -72,7 +72,7 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
   {
-    if !flag { preferences(welcome: UserDefaults.standard.data(forKey: Options.key) == nil) }
+    preferences(welcome: UserDefaults.standard.data(forKey: Options.key) == nil)
     return true
   }
 
@@ -164,23 +164,15 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
 
   private func preferences(welcome: Bool = false) {
-    if let window, window.isVisible {
-      window.makeKeyAndOrderFront(nil)
-      NSApp.activate()
-      return
+    // Let both menu tracking loops finish before requesting key focus.
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      if self.preferencesWindow?.welcome != welcome {
+        self.preferencesWindow?.panel.close()
+        self.preferencesWindow = PreferencesWindow(model: self.model, welcome: welcome)
+      }
+      self.preferencesWindow?.present()
     }
-    let view = Preferences(model: model, welcome: welcome) { [weak self] in self?.window?.close() }
-    let host = NSHostingController(rootView: view)
-    let w = NSWindow(contentViewController: host)
-    w.styleMask = [.titled, .closable, .fullSizeContentView]
-    w.title = "DockPing"
-    w.titlebarAppearsTransparent = true
-    w.titleVisibility = .hidden
-    w.isReleasedWhenClosed = false
-    w.center()
-    window = w
-    w.makeKeyAndOrderFront(nil)
-    NSApp.activate()
   }
 
   private func nextRequest() {

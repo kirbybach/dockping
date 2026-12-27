@@ -5,10 +5,49 @@ func runNativeChecks() {
     let app = NSApplication.shared
     app.setActivationPolicy(.prohibited)
     app.finishLaunching()
+    checkSettingsPanel()
+    checkUsageDuringDrag()
     checkHeadlineClick()
     checkCompactWidths()
     checkSidebar()
     checkIconFlight()
+}
+
+private func checkSettingsPanel() {
+    MainActor.assumeIsolated {
+        let options = Options()
+        for welcome in [true, false] {
+            let window = PreferencesWindow(model: options, welcome: welcome)
+            let panel = window.panel
+            panel.contentView?.layoutSubtreeIfNeeded()
+            require(panel.canBecomeKey && !panel.hidesOnDeactivate, "Settings cannot receive focus")
+            require(panel.frame.width >= 460 && panel.frame.height > 380, "Collapsed preferences panel")
+            require(panel.collectionBehavior.contains(.moveToActiveSpace), "Settings stranded on another Space")
+            panel.close()
+        }
+    }
+    print("Welcome and Settings panel sizes, focus and Space behavior passed")
+}
+
+private func checkUsageDuringDrag() {
+    let screen = CGRect(x:0,y:0,width:1470,height:956)
+    let view = ChatSummary(frame:.zero)
+    let panel = DockWidgetPanel(widget:view,label:"Drag test")
+    for size in Array(30...120) + Array((30...120).reversed()) {
+        let dock = DockMetrics(size:CGFloat(size),count:6,autoHide:false)
+        let shelf = dock.estimatedShelf(on:screen,visible:screen,resizing:true)
+        guard let target = dock.widgetFrame(shelf:shelf,visible:screen,left:false) else { continue }
+        for enabled in [false,true] {
+            view.usage = enabled ? ChatUsage.Window(usedPercent:3,windowDurationMins:10080,resetsAt:nil) : nil
+            panel.present(target,resizingOn:screen)
+            panel.contentView?.layoutSubtreeIfNeeded()
+            require(panel.glassFrame == target && view.bounds.size == target.size, "Usage displaced glass during resize")
+            panel.present(target)
+            require(panel.glassFrame == target && !panel.usingResizeArea, "Release shifted widget with usage")
+        }
+    }
+    panel.close()
+    print("Dock resizing matched with and without usage at 91 sizes in both directions")
 }
 
 private func checkHeadlineClick() {
