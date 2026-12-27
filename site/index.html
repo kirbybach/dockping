@@ -164,7 +164,6 @@ h1 em,.outro em{position:relative;display:inline-block;white-space:nowrap;font:i
 .requirements a{text-decoration:underline;text-underline-offset:3px}
 .install-note{display:block;color:#b6cdcf;font-size:12px;margin-top:2px}
 .install-note a{color:#e8f3f0;font-weight:550;white-space:nowrap}
-.faq code{overflow-wrap:anywhere}
 #preview:after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:#0b2c32;z-index:-1}
 body:has(dialog[open]){overflow:hidden}
 dialog{padding:0;width:min(812px,calc(100vw - 38px));max-width:none;max-height:calc(100dvh - 32px);border:0;color:#202123;background:#fff;border-radius:19px;box-shadow:0 35px 96px #07182549,0 5px 18px #07182526,0 0 0 1px #18252d20;overscroll-behavior:contain}
@@ -222,18 +221,41 @@ dialog.expanded .window{min-height:85dvh}
 .back{display:block;margin:18px auto 0;color:#585858;background:none;padding:4px 10px;font-size:13px}
 .changes{margin-bottom:16px}
 }
-.faq{max-width:756px;margin:0 auto;padding:clamp(60px,8vw,98px) 24px 80px}
-.faq h2{font-size:clamp(30px,4vw,43px);letter-spacing:-.055em;font-weight:590;margin-bottom:26px}
-details{border-top:1px solid #d8deda;color:var(--ink)}
-details:last-child{border-bottom:1px solid #d8deda}
-summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;padding:22px 0;font-size:18px;font-weight:530;letter-spacing:-.027em;gap:16px}
-summary::-webkit-details-marker{display:none}
-summary:after{content:"+";color:#526062;font-size:23px;line-height:1}
-details[open] summary:after{content:"−"}
-details p{font-size:16px;line-height:1.6;letter-spacing:-.009em;color:var(--soft);margin:-3px 25px 24px 0}
-details a,footer a{text-decoration:underline;text-underline-offset:3px}
-details a{font-weight:550;color:var(--ink)}
+/* Continue the landscape below the Dock. */
+.faq{background:#0b2c32;color:var(--paper);--rule:#a2cacb38;--muted:#bed2d1}
+.faq-inner{max-width:1170px;margin:auto;display:grid;grid-template-columns:38fr 62fr;gap:5%;align-items:start;padding:clamp(70px,7vw,96px) clamp(20px,5vw,64px)}
+.faq-intro{padding-top:12px}
+.faq h2{font-size:clamp(50px,5.3vw,70px);font-weight:610;line-height:1;letter-spacing:-.05em}
+.faq h2 em{display:block;font:italic 1.07em/.98 Georgia,"Times New Roman",serif;letter-spacing:-.05em}
+.faq h2 span{color:var(--lime)}
+.faq-intro a{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:520;color:var(--muted);margin-top:24px;min-height:36px}
+.faq a:hover{color:var(--lime)}
+.faq a:focus-visible,.faq summary:focus-visible{outline-color:var(--lime)}
+.faq details{border-bottom:1px solid var(--rule);scroll-margin-top:24px}
+.faq details:first-child{border-top:1px solid var(--rule)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;padding:20px 0;font-size:clamp(17px,1.55vw,20px);font-weight:500;line-height:1.35;letter-spacing:-.023em;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"";flex:none;width:28px;height:28px;border-radius:50%;color:#cbe2df;background:linear-gradient(currentColor,currentColor) center/13px 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 13px no-repeat;background-color:#ffffff0c;transition:background-color .18s,color .18s}
+.faq summary:hover:after,.faq summary:focus-visible:after{background-color:#ffffff21}
+.faq details[open] summary:after{background-size:13px 1.5px,0 0;background-color:var(--lime);color:#0b2c32}
+.faq details p,.faq details ol{max-width:58ch;font-size:16px;line-height:1.55;letter-spacing:-.006em;color:var(--muted);margin:0 28px 12px 0}
+.faq details>p:last-child{margin-bottom:0;padding-bottom:23px}
+.faq ol{padding-left:1.25em}
+.faq li+li{margin-top:6px}
+.faq li::marker{color:var(--lime)}
+.faq strong,.faq details a{color:var(--paper);font-weight:550}
+.faq details a,footer a{text-decoration:underline;text-underline-offset:3px}
+.faq details a:hover{color:var(--lime)}
 footer{border-top:1px solid #d8deda;font-size:13px;line-height:1.5;color:var(--soft);padding-block:28px}
+@media(max-width:800px){
+  .faq-inner{display:block;max-width:660px;padding-block:50px}
+  .faq-intro{padding:0 0 22px}
+  .faq h2{font-size:clamp(32px,8.9vw,50px)}
+  .faq h2 em{display:inline}
+  .faq-intro a{font-size:14px;margin-top:9px}
+  .faq summary{padding:17px 0}
+  .faq details p,.faq details ol{margin-right:0;font-size:15px}
+}
 @media(max-width:880px){.tile.more{display:none}.stage{--unit:min(90px,11vw)}.lede{max-width:445px}}
 @media(max-width:690px){.tile.extra,.separator{display:none}.stage{--unit:13vw}}
 @media(max-width:590px){
@@ -243,7 +265,7 @@ h1,.outro{font-size:clamp(38px,11vw,60px);line-height:1.04}.lede{font-size:17px;
 .stage{--unit:min(79px,15vw)}.tile.small{display:none}
 
 .caption{gap:10px;font-size:13px}
-footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}.faq{padding:58px 23px}.faq h2{margin-bottom:20px}summary{font-size:17px}
+footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 }
 @media(max-width:465px){.tile.tiny{display:none}.stage{--unit:17.25vw}}
 @media(max-width:380px){.actions{gap:9px}.cta{padding-inline:11px;gap:5px}#watch{gap:5px}.cta,#watch{font-size:14px}}
@@ -539,22 +561,55 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <video controls playsinline preload="none" width="1280" height="720" aria-label="DockPing approval demo" aria-describedby="film-description" src="/dockping-in-action.mp4?v=2"></video>
 </dialog>
 <section id="faq" class="faq" aria-labelledby="q">
-<h2 id="q">Getting started</h2>
-<details id="install"><summary>How do I install DockPing?</summary>
-<p>Open the downloaded DMG and drag DockPing onto Applications. Eject the disk image, open DockPing from Applications and choose <strong>Start DockPing</strong>. You’ll need the ChatGPT desktop app with Codex on an Apple silicon Mac running macOS 14 or newer.</p>
-<p>The DockPing app is signed with Developer ID and notarized by Apple. macOS may ask you to confirm the first launch. <a href="https://support.apple.com/en-us/102445">Apple’s first-launch guide</a></p>
-<p><strong>Coming from a preview, including 0.1.5?</strong> Download the signed copy here, quit DockPing, and replace the app in the same folder. If live resizing needs access again, open <strong>Settings → Widget → Open Accessibility Settings</strong>. If DockPing is already on but the app still asks for permission, remove its old entry with − and add the installed copy with +. Future signed updates should retain access.</p>
-<p><a href="/DockPing-0.1.8-arm64.dmg.sha256" download>Download the SHA-256 checksum</a> or compare it with the value in the <a href="https://github.com/kirbybach/dockping#download-for-mac">README</a>.</p>
-</details>
-<details><summary>Can I turn on live resizing later?</summary><p>Yes. Click the bird in the menu bar and open <strong>Settings → Widget</strong>. Turn on <strong>Follow live Dock resizing</strong> and use <strong>Open Accessibility Settings</strong> if prompted. Allow DockPing in macOS. With ChatGPT open and the widget beside your bottom Dock, look for <strong>Live Dock sizing active</strong>.</p></details>
-<details><summary>How do I get updates?</summary><p>Click the bird in the menu bar and choose <strong>Check for Updates</strong>. Turn on <strong>Automatically Check for Updates</strong> for a daily check. DockPing requests the latest version from this site without sending chat data. You choose when to download and install it.</p></details>
-<details><summary>What happens when an agent needs me?</summary><p>DockPing puts waiting chats first. Click the widget to jump to the conversation, or Option-click to see the list. If DockPing can’t verify a link, it opens the desktop app instead. You always review and respond there.</p></details>
-<details><summary>Does it need Accessibility access?</summary><p>Basic status checks work without it. For precise placement, turn on <strong>Follow live Dock resizing</strong> in Settings → Widget and allow Accessibility access. You can adjust the gap and width there too. New installs check for visible approval and reply buttons in ChatGPT once you grant Accessibility access. You can turn this off during setup or in Settings → Activity &amp; privacy. Sidebar checks stay off by default. You can turn access off in System Settings. Some requests may be missed, so keep the app’s own notifications on.</p></details>
-<details><summary>What does it read?</summary><p>DockPing checks local Codex activity records in read-only mode. New installs show chat titles by default. Select Hide chat titles during setup or in Settings under Activity &amp; privacy. Updates keep your choice. Optional question detection checks for unanswered requests. If you turn on the usage ring, the signed-in Codex client fetches your account limits and usage. You can keep that off and still get alerts.</p></details>
-<details id="analytics"><summary>What does this site track?</summary>
-<p>To see how people use this website, we count demo starts, completions, skips, video finishes and download clicks, including clicks after the demo. A click doesn’t tell us whether you installed DockPing.</p>
-<p>The site uses a daily random browser ID, a tab session ID and a flag for prior visits. It records broad traffic source, device type and time the page is visible. Records expire after 90 days. We don’t collect your chat content or store full URLs. Enable Do Not Track or Global Privacy Control to opt out. This tracking runs only on the website.</p></details>
-<details><summary>How do I remove it?</summary><p>Turn off launch at login, quit DockPing from the menu bar, move DockPing.app to the Trash and remove any Accessibility permission you granted in System Settings. Your conversations stay in the desktop app.</p></details>
+  <div class="faq-inner">
+    <div class="faq-intro">
+      <h2 id="q">Common <em>questions<span>.</span></em></h2>
+      <a href="https://github.com/kirbybach/dockping/issues">Ask on GitHub <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 13 13 3M4 3h9v9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="faq-list">
+      <details open>
+        <summary>Will DockPing work on my Mac?</summary>
+        <p>Yes, if you have a Mac with Apple silicon running macOS 14 or later and use Codex in the ChatGPT desktop app.</p>
+      </details>
+      <details id="install">
+        <summary>How do I install it?</summary>
+        <ol>
+          <li>Open the downloaded DMG and drag DockPing into Applications.</li>
+          <li>Eject the disk image and open DockPing from Applications.</li>
+          <li>Choose <strong>Start DockPing</strong> and keep ChatGPT open.</li>
+        </ol>
+        <p><a href="https://support.apple.com/en-us/102445">First-launch help</a> · <a href="/DockPing-0.1.8-arm64.dmg.sha256" download>SHA-256 checksum</a> · <a href="https://github.com/kirbybach/dockping#download-for-mac">Verification steps</a></p>
+      </details>
+      <details>
+        <summary>What happens when Codex needs me?</summary>
+        <p>Chats waiting for a reply or approval move to the top. Click the widget to open the chat or Option-click for the full list.</p>
+        <p>If DockPing can’t verify the link, it opens ChatGPT so you can choose the chat.</p>
+      </details>
+      <details>
+        <summary>Do I need to allow Accessibility access?</summary>
+        <p>No. Basic status works without it. Accessibility lets DockPing follow changes in Dock size and detect visible approval and reply buttons.</p>
+        <p>To enable resizing later, click the bird in the menu bar and choose <strong>Settings → Widget → Follow live Dock resizing</strong>. Allow DockPing in System Settings if prompted.</p>
+        <p>DockPing checks prompt buttons by default. You can turn this off or enable sidebar checks in <strong>Settings → Activity &amp; privacy</strong>. Keep ChatGPT notifications on as a backup.</p>
+      </details>
+      <details>
+        <summary>What does DockPing read?</summary>
+        <p>DockPing reads local Codex activity and chat titles. It never uploads your chats. To hide names, turn on <strong>Hide chat titles</strong> during setup or in <strong>Settings → Activity &amp; privacy</strong>.</p>
+        <p>Optional question detection checks for unanswered requests. The optional usage ring gets limits and usage from your signed-in Codex account.</p>
+      </details>
+      <details>
+        <summary>How do I update or uninstall DockPing?</summary>
+        <p><strong>Update.</strong> Click the bird in the menu bar and choose <strong>Check for Updates</strong>. You can also enable daily checks. Quit DockPing and replace it in Applications. Your settings carry over.</p>
+        <p>If macOS still asks for access after an upgrade, remove the old DockPing entry in <strong>System Settings → Privacy &amp; Security → Accessibility</strong> and add the installed copy.</p>
+        <p><strong>Uninstall.</strong> Turn off launch at login, quit DockPing, move it to the Trash and remove its Accessibility permission. Your chats stay in ChatGPT.</p>
+      </details>
+      <details id="analytics">
+        <summary>What does this website track?</summary>
+        <p>We count demo starts, skips and completions, video finishes and download clicks, including clicks after the demo. A click doesn’t tell us whether you installed DockPing.</p>
+        <p>We record broad traffic source, device type and time the page is visible using a daily random browser ID, a tab session ID and a returning-visitor flag. Records expire after 90 days. We don’t store full URLs or collect chat content.</p>
+        <p>Enable Do Not Track or Global Privacy Control to opt out. These analytics run only on the website.</p>
+      </details>
+    </div>
+  </div>
 </section>
 </main>
 <footer><span>Made by <a href="https://kirbybach.me/">Kirby Bach</a></span><span>An independent project, unaffiliated with OpenAI.</span></footer>
@@ -563,7 +618,9 @@ const find = selector => document.querySelector(selector);
 const dialog = find("dialog"), widget = find("#widget"), agent = find(".agent");
 const rows = [...document.querySelectorAll("[data-chat]")];
 function revealHelp() {
-  if (location.hash === "#install") find("#install").open = true;
+  if (location.hash === "#install" || location.hash === "#analytics") {
+    find(location.hash).open = true;
+  }
 }
 find('a[href="#install"]').addEventListener("click", () => find("#install").open = true);
 window.addEventListener("hashchange",revealHelp);
