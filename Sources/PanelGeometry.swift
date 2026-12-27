@@ -119,12 +119,13 @@ struct DockMetrics {
 
     /// The single-widget case of the Dock layout. Never wrap this widget
     /// into application content. The menu bar remains available on overflow.
-    func widgetFrame(shelf: CGRect, visible: CGRect, left: Bool, overflowed: Bool = false) -> CGRect? {
+    func widgetFrame(shelf: CGRect, visible: CGRect, left: Bool, overflowed: Bool = false,
+                     gap: Int = 8, width: Int = 324) -> CGRect? {
         guard orientation == "bottom" else { return nil }
         let ids = [0]
-        return WidgetPlacer(dock:self, shelf:shelf, screen:visible, visible:visible, dockGap:8, spacing:8)
+        return WidgetPlacer(dock:self, shelf:shelf, screen:visible, visible:visible, dockGap:CGFloat(gap), spacing:8)
             .frames(left:left ? ids : [], right:left ? [] : ids, detail:0,
-                    overflowed:overflowed ? [0] : [])[0]
+                    overflowed:overflowed ? [0] : [], requested:[0:width])[0]
     }
 }
 

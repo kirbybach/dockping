@@ -35,6 +35,8 @@ final class DockPanel: NSObject {
     private var localMonitor: Any?
     private var watchUntil = 0.0
     private var left = false
+    private var gap = 8
+    private var width = 324
     private var overflowed = false
     private var useAX = false
     private var overDock = false
@@ -81,7 +83,11 @@ final class DockPanel: NSObject {
         view.snapshot = current
         view.usage = settings.usage ? usage?.limiting(at: Date()) : nil
         let layoutChanged = left != settings.left || followRequested != settings.accessibility
+            || gap != settings.dockGap || width != settings.widgetWidth
+        if layoutChanged { overflowed = false }
         left = settings.left
+        gap = settings.dockGap
+        width = settings.widgetWidth
         followRequested = settings.accessibility
         if !running { start() }
         else if layoutChanged { refresh() }
@@ -366,7 +372,7 @@ final class DockPanel: NSObject {
         let resizing = divider.active || release != nil
         let actual = resizing ? nil : sample.centeredShelf(on:frame, reserved:pinned ? reserved : nil)
         shelf = row.latest ?? actual ?? dock.estimatedShelf(on:frame, visible:screen.visibleFrame, resizing:resizing)
-        target = dock.widgetFrame(shelf:shelf, visible:screen.visibleFrame, left:left, overflowed:overflowed)
+        target = dock.widgetFrame(shelf:shelf, visible:screen.visibleFrame, left:left, overflowed:overflowed, gap:gap, width:width)
         overflowed = target == nil
         guard let target else {
             closePanel()

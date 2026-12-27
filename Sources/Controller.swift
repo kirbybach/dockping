@@ -59,6 +59,8 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     usage.changed = { [weak self] _ in self?.render() }
     shortcut.onPress = { [weak self] in self?.nextRequest() }
     model.onChange = { [weak self] in self?.sync() }
+    model.onLayoutChange = { [weak self] in self?.render() }
+    model.measurement = { [weak self] in self?.panel.sizingStatus ?? "" }
     for name in [
       NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification,
       NSWorkspace.didWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification,
@@ -171,6 +173,7 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         self.preferencesWindow?.panel.close()
         self.preferencesWindow = PreferencesWindow(model: self.model, welcome: welcome)
       }
+      self.model.refreshSizing()
       self.preferencesWindow?.present()
     }
   }

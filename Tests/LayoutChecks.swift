@@ -2,6 +2,15 @@ import Foundation
 
 func checkLayout() {
     checkLiveResize()
+    for h in 32...150 {
+        let display = CGRect(x: 0, y: 0, width: 1920, height: 1080)
+        let shelf = CGRect(x:600, y:5, width:720, height:h)
+        for left in [false, true] {
+            let frame = DockMetrics().widgetFrame(shelf:shelf,visible:display,left:left,gap:44,width:166)!
+            require((left ? shelf.minX - frame.maxX : frame.minX - shelf.maxX) == 44, "Custom gap drifted")
+            require(frame.width == max(165,ceil(CGFloat(h)*1.85),round(166*CGFloat(h)/78)), "Custom width drifted")
+        }
+    }
     // A secondary display may have negative coordinates. Cover compact layouts,
     // the icon-only boundary and menu-only fallback without reading preferences.
     var compact = 0, full = 0, hidden = 0

@@ -135,6 +135,14 @@ private func checkPrivacyDefaults() {
     let restored = try! JSONDecoder().decode(Settings.self, from: data)
     require(restored == settings && restored.hideTitles && !restored.controls && !restored.usage,
             "Opting into one check changed another")
+    require(restored.dockGap == 8 && restored.widgetWidth == 324, "Legacy geometry defaults")
+    settings.dockGap = 44
+    settings.widgetWidth = 166
+    let savedLayout = try! JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
+    require(savedLayout == settings && savedLayout.dockGap == 44 && savedLayout.widgetWidth == 166, "Lost custom spacing")
+    settings.dockGap = -9
+    settings.widgetWidth = 800
+    require(settings.dockGap == 3 && settings.widgetWidth == 432, "Geometry bounds")
     print("Private defaults and isolated option persistence passed")
 }
 

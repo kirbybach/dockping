@@ -12,12 +12,23 @@ final class Options: ObservableObject {
     didSet {
       if oldValue != settings {
         UserDefaults.standard.set(try? JSONEncoder().encode(settings), forKey: Self.key)
-        onChange?()
+        if oldValue.dockGap != settings.dockGap || oldValue.widgetWidth != settings.widgetWidth {
+          onLayoutChange?()
+        } else { onChange?() }
       }
     }
   }
   @Published var notice = ""
   var onChange: (() -> Void)?
+  var onLayoutChange: (() -> Void)?
+  var measurement: (() -> String)?
+  @Published var sizing = ""
+  func refreshSizing() {
+    let access = LiveDockRow.permitted
+    if consent != access { consent = access }
+    let current = measurement?() ?? ""
+    if current != sizing { sizing = current }
+  }
   init() {
     settings =
       UserDefaults.standard.data(forKey: Self.key).flatMap {
@@ -88,6 +99,19 @@ struct Preferences: View {
   @ObservedObject var model: Options
   let welcome: Bool
   let complete: () -> Void
+  private func dimension(_ label: String, _ value: Binding<Int>, _ limits: ClosedRange<Int>) -> some View {
+    HStack {
+      Text(label)
+      Slider(value: Binding(get: { Double(value.wrappedValue) },
+                            set: { value.wrappedValue = Int($0.rounded()) }),
+             in: Double(limits.lowerBound)...Double(limits.upperBound), step: 1)
+        .accessibilityLabel(label)
+      TextField(label, value: value, format: .number)
+        .labelsHidden().multilineTextAlignment(.trailing).monospacedDigit()
+        .textFieldStyle(.roundedBorder).frame(width: 53)
+      Text("pt").foregroundStyle(.secondary)
+    }
+  }
   private var accessButton: some View {
     Button("Open Accessibility Settings…") {
       if !LiveDockRow.permitted {
@@ -157,11 +181,15 @@ struct Preferences: View {
                 Text("Left").tag(true)
                 Text("Right").tag(false)
               }
+              dimension("Dock gap", $model.settings.dockGap, 3...108)
+              dimension("Widget width", $model.settings.widgetWidth, 166...432)
               Toggle("Follow live Dock resizing", isOn: $model.settings.accessibility)
               if model.settings.accessibility && !model.consent {
                 Text("Allow DockPing in Accessibility for precise placement. Until then the Dock size is estimated.")
                   .font(.callout).foregroundStyle(.secondary)
                 accessButton
+              } else if model.settings.accessibility {
+                Text(model.sizing).font(.callout).foregroundStyle(.secondary)
               } else if !model.settings.accessibility {
                 Text("Turn on for precise placement using Accessibility. Otherwise the Dock size is estimated.")
                   .font(.callout).foregroundStyle(.secondary)
@@ -203,7 +231,7 @@ struct Preferences: View {
               }
             }
           }
-        }.formStyle(.grouped).frame(height: 330)
+        }.formStyle(.grouped).frame(height: 385)
         HStack {
           Text(model.notice).foregroundStyle(.secondary).font(.callout).lineLimit(2)
           Spacer()
@@ -211,6 +239,11 @@ struct Preferences: View {
         }
       }
     }.padding(24).frame(width: 464)
+      .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
+        if !welcome && NSApp.windows.contains(where: { $0.isVisible && $0.title == "DockPing Settings" }) {
+          model.refreshSizing()
+        }
+      }
       .onReceive(
         NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
       ) { _ in
