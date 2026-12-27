@@ -108,14 +108,19 @@ h1 em,.outro em{position:relative;display:inline-block;white-space:nowrap;font:i
 @keyframes drift{from{transform:translateX(-1460px)}to{transform:translateX(0)}}
 /* Keep the swifts in screen proportions even when the mountains stretch. */
 .sky{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;color:#223f50}
-.passage{position:absolute;inset:0 -110px;animation:cross 32s linear -8.2s infinite}
-.swifts{--clearance:0px;position:absolute;width:clamp(68px,7.2vw,110px);height:100%;animation:valley 32s ease-in-out -8.2s infinite}
-.swift{position:absolute;top:0;fill:currentColor;overflow:visible}
-.swift:nth-child(1){width:26%;left:70%;margin-top:8%;--cycle:3.85s;--phase:-1.53s;transform:rotate(-7deg)}
-.swift:nth-child(2){width:21%;left:31%;margin-top:23%;--cycle:4.3s;--phase:-.4s;opacity:.88;transform:rotate(6deg)}
-.swift:nth-child(3){width:17%;left:1%;margin-top:4%;--cycle:3.5s;--phase:-2.1s;opacity:.76;transform:rotate(-11deg)}
-.swift .wing{transform-origin:16px 10px;animation:wing var(--cycle) ease-in-out var(--phase) infinite}
-.swift .far-wing{animation-name:far-wing}
+.passage{position:absolute;inset:0 -170px;animation:cross 30s linear -8.5s infinite}
+.swifts{--clearance:0px;position:absolute;width:clamp(100px,10.2vw,154px);height:100%;animation:valley 30s ease-in-out -8.5s infinite}
+.swift{position:absolute;top:0;fill:currentColor;overflow:visible;animation:glide var(--glide) ease-in-out var(--phase) infinite}
+.swift:nth-child(1){width:26%;left:72%;margin-top:4%;--cycle:4.8s;--phase:-1.2s;--glide:7s;--bank:-7deg}
+.swift:nth-child(2){width:21%;left:33%;margin-top:18%;--cycle:4.1s;--phase:-2.5s;--glide:5.9s;--bank:4deg;opacity:.84}
+.swift:nth-child(3){width:16%;left:0;margin-top:1%;--cycle:4.5s;--phase:-.4s;--glide:8.2s;--bank:-3deg;opacity:.68}
+.swift .wing{transform-origin:22px 15px;animation:wing var(--cycle) ease-in-out var(--phase) infinite}
+.swift .far-wing{opacity:.82;animation-name:far-wing}
+@keyframes glide{
+  0%,100%{transform:translate(0,0) rotate(var(--bank))}
+  38%{transform:translate(4px,-6px) rotate(calc(var(--bank) - 6deg))}
+  76%{transform:translate(-2px,3px) rotate(calc(var(--bank) + 7deg))}
+}
 @keyframes cross{from{transform:translateX(0)}to{transform:translateX(100%)}}
 @keyframes valley{
   0%,100%{transform:translateY(max(var(--clearance),17%))}
@@ -124,17 +129,18 @@ h1 em,.outro em{position:relative;display:inline-block;white-space:nowrap;font:i
   56%{transform:translateY(max(var(--clearance),42%))}
   80%{transform:translateY(max(var(--clearance),23%))}
 }
+/* Paired strokes, followed by a long bank and glide. */
 @keyframes wing{
-  0%,32%,100%{transform:rotate(-6deg)}
-  5%,16%,27%{transform:rotate(27deg)}
-  10%,21%{transform:rotate(-38deg)}
-  70%{transform:rotate(3deg)}
+  0%,28%,100%{transform:rotate(-5deg)}
+  5%,16%{transform:rotate(15deg) scaleY(1.1)}
+  10%,21%{transform:rotate(-32deg) scaleY(.65)}
+  61%{transform:rotate(3deg)}
 }
 @keyframes far-wing{
-  0%,32%,100%{transform:rotate(4deg)}
-  5%,16%,27%{transform:rotate(-24deg)}
-  10%,21%{transform:rotate(34deg)}
-  70%{transform:rotate(-2deg)}
+  0%,28%,100%{transform:rotate(4deg)}
+  5%,16%{transform:rotate(-9deg) scaleY(1.08)}
+  10%,21%{transform:rotate(25deg) scaleY(.5)}
+  61%{transform:rotate(-2deg)}
 }
 @media(min-width:1025px) and (min-height:731px){
   .swifts{--clearance:clamp(0px,calc(295px - 17svh),172px)}
@@ -148,7 +154,7 @@ h1 em,.outro em{position:relative;display:inline-block;white-space:nowrap;font:i
   .clouds{animation-duration:82s}.clouds.near{animation-duration:50s}
 }
 @media(max-width:590px){
-  .passage{inset:0 -72px}
+  .passage{inset:0 -110px}
   .swifts{--clearance:100px;margin-top:18px}
   .passage,.swifts{animation-duration:17s;animation-delay:-5s}
 }
@@ -263,13 +269,25 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 .active .desktop header{z-index:3}
 #start,#skip,.scenes,.pointer{display:none}
 .active #watch{display:none}
-.active:not(.complete) #start{display:flex;align-items:center;gap:7px;font-weight:550;letter-spacing:-.017em;padding:12px 0}
+.active:not(.complete) #start{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:600;letter-spacing:-.02em;min-height:51px;padding:10px 18px 10px 14px;border:1px solid #1f4e5038;border-radius:14px;background:#ffffffad;box-shadow:0 2px 5px #17393e0b,inset 0 1px 0 #fff;transition:background .2s,border-color .2s}
+#start svg{width:28px;height:28px;color:#0d3738}
+#start circle{fill:#b9f47b;stroke:none}
+.active:not(.complete) #start:hover{background:white;border-color:#1f4e5080}
+@media(max-width:590px){
+  .actions{gap:10px}.cta{padding-inline:14px}
+  .active:not(.complete) #start{padding:9px 12px;gap:7px;min-height:48px;font-size:15px}
+  #start svg{width:24px;height:24px}
+}
+@media(max-width:396px){
+  .actions{gap:8px}.cta{gap:5px;font-size:14px;padding-inline:10px}
+  .active:not(.complete) #start{padding-inline:9px;gap:5px;font-size:14px}
+}
 @media(prefers-reduced-motion:no-preference){
   #start svg{animation:scrollHint 2.6s ease-in-out infinite}
-  @keyframes scrollHint{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+  @keyframes scrollHint{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
 }
 .active.playing #skip{display:block;font-weight:550}
-#start:hover,#skip:hover{text-decoration:underline;text-underline-offset:4px}
+#skip:hover{text-decoration:underline;text-underline-offset:4px}
 .intro{max-width:100%}
 .outro,.active.complete .intro h1,.active.complete .lede{display:none}
 .active.complete .outro{display:block;margin:0 0 clamp(24px,4svh,40px);font-size:min(6.85vw,10.8svh,92px)}
@@ -328,8 +346,8 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
   .sample-title{font-size:14px}.decision{font-size:14px}
   .bubble{margin:12px 0 19px auto}.sample .response{padding:12px}
 }
-@media(max-width:590px){#start{font-size:15px}.active.playing nav{gap:13px}.tools{height:46px}}
-@media(max-width:400px){#start{font-size:14px}.active.playing nav a:last-child{display:none}}
+@media(max-width:590px){.active.playing nav{gap:13px}.tools{height:46px}}
+@media(max-width:400px){.active.playing nav a:last-child{display:none}}
 @media(max-height:690px){
   .sample{padding-bottom:16px;font-size:15px}.sample-title{height:41px}
   .bubble{margin:6px 0 12px auto;padding:8px 13px}.sample .changes{margin-bottom:10px}
@@ -354,9 +372,9 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <h1>Know when your<br>agents <em><span class="phrase">need you.</span><span class="type-ink" aria-hidden="true"></span></em></h1>
 <p class="lede">See which Codex chats need a reply or approval, right beside your Mac Dock. Click the alert to jump back in.</p>
 <h2 class="outro">Get back to what<br><em>you were doing.</em></h2>
-<div class="actions"><a class="cta" href="/DockPing-0.1.5-arm64.dmg" download aria-describedby="requirements">
+<div class="actions"><a class="cta" href="/DockPing-0.1.6-arm64.dmg" download aria-describedby="requirements">
 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M10 2v10m-4-4 4 4 4-4M3 13v3q0 1 1 1h12q1 0 1-1v-3"/></svg>Download for Mac</a>
-<button id="start" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v10m-4-4 4 4 4-4"/></svg>Scroll for demo</button>
+<button id="start" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6.5v11m-4.5-4.6L12 17.5l4.5-4.6"/></svg>Scroll for demo</button>
 <button id="watch" type="button" aria-haspopup="dialog" aria-controls="film"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 7.6v8.8l6.6-4.4Z" fill="currentColor"/></svg><span>Watch demo</span></button></div>
 </div>
 <div class="scenes" inert aria-hidden="true">
@@ -433,20 +451,20 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <rect width="1460" height="480" filter="url(#grain)" opacity=".13" style="mix-blend-mode:soft-light"/>
 </svg>
 <div class="sky" aria-hidden="true"><div class="passage"><div class="swifts">
-<svg class="swift" viewBox="0 0 32 20">
-<path class="wing" d="M16.5 10.4C12.3 4.4 6.2 3.4 0 4.3C6 5.4 11.3 8.1 15.6 11.7Z"/>
-<path class="wing far-wing" d="M15.6 10.1C19.6 4.6 24 2.2 32 2.2C24.4 4.4 21.1 8.2 17.2 11.4Z"/>
-<path d="M10.4 11.1L15.4 9.1Q17.6 8.2 19.5 9L21 9.6L18.8 10.2Q17.1 12.2 14 11.9L10 14.1L12.3 11.7Z"/>
+<svg class="swift" viewBox="0 0 44 30">
+<path class="wing far-wing" d="M21 15C26 6 33 3 44 3Q33 6 29 13L24 17Z"/>
+<path class="wing" d="M23 14C18 7 10 6 0 8Q9 9 14 14L20 18Z"/>
+<path d="M8 23L19 15Q22 13 25 13Q28 10 30 12L33 12L30 13.5Q27 18 22 18.5L12 26L16 20Z"/>
 </svg>
-<svg class="swift" viewBox="0 0 32 20">
-<path class="wing" d="M16.5 10.4C12.3 4.4 6.2 3.4 0 4.3C6 5.4 11.3 8.1 15.6 11.7Z"/>
-<path class="wing far-wing" d="M15.6 10.1C19.6 4.6 24 2.2 32 2.2C24.4 4.4 21.1 8.2 17.2 11.4Z"/>
-<path d="M10.4 11.1L15.4 9.1Q17.6 8.2 19.5 9L21 9.6L18.8 10.2Q17.1 12.2 14 11.9L10 14.1L12.3 11.7Z"/>
+<svg class="swift" viewBox="0 0 44 30">
+<path class="wing far-wing" d="M21 15C26 6 33 3 44 3Q33 6 29 13L24 17Z"/>
+<path class="wing" d="M23 14C18 7 10 6 0 8Q9 9 14 14L20 18Z"/>
+<path d="M8 23L19 15Q22 13 25 13Q28 10 30 12L33 12L30 13.5Q27 18 22 18.5L12 26L16 20Z"/>
 </svg>
-<svg class="swift" viewBox="0 0 32 20">
-<path class="wing" d="M16.5 10.4C12.3 4.4 6.2 3.4 0 4.3C6 5.4 11.3 8.1 15.6 11.7Z"/>
-<path class="wing far-wing" d="M15.6 10.1C19.6 4.6 24 2.2 32 2.2C24.4 4.4 21.1 8.2 17.2 11.4Z"/>
-<path d="M10.4 11.1L15.4 9.1Q17.6 8.2 19.5 9L21 9.6L18.8 10.2Q17.1 12.2 14 11.9L10 14.1L12.3 11.7Z"/>
+<svg class="swift" viewBox="0 0 44 30">
+<path class="wing far-wing" d="M21 15C26 6 33 3 44 3Q33 6 29 13L24 17Z"/>
+<path class="wing" d="M23 14C18 7 10 6 0 8Q9 9 14 14L20 18Z"/>
+<path d="M8 23L19 15Q22 13 25 13Q28 10 30 12L33 12L30 13.5Q27 18 22 18.5L12 26L16 20Z"/>
 </svg>
 </div></div></div>
 <div class="stage">
@@ -473,7 +491,7 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <div class="caption" role="group" aria-label="Demo controls"><button id="all" aria-haspopup="dialog"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"/></svg>Chats</button><i aria-hidden="true"></i>
 <button id="replay"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 2v4h4M2 6a6 6 0 1 1 .6 5"/></svg>Replay alert</button></div>
 <p class="requirements" id="requirements">Free &amp; open source &nbsp;·&nbsp; Apple silicon &nbsp;·&nbsp; macOS 14+
-<span class="install-note">0.1.5 · Signed with Developer ID and notarized by Apple. <a href="#install">Install help</a></span></p>
+<span class="install-note">0.1.6 · Signed with Developer ID and notarized by Apple. <a href="#install">Install help</a></span></p>
 <main>
 <dialog aria-labelledby="title" aria-describedby="demo">
 <div class="window">
@@ -526,7 +544,7 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <p>Open the downloaded DMG and drag DockPing onto Applications. Eject the disk image, open DockPing from Applications and choose <strong>Start DockPing</strong>. You’ll need the ChatGPT desktop app with Codex on an Apple silicon Mac running macOS 14 or newer.</p>
 <p>The DockPing app is signed with Developer ID and notarized by Apple. macOS may ask you to confirm the first launch. <a href="https://support.apple.com/en-us/102445">Apple’s first-launch guide</a></p>
 <p><strong>Coming from a preview, including 0.1.5?</strong> Download the signed copy here, quit DockPing, and replace the app in the same folder. If live resizing needs access again, open <strong>Settings → Widget → Open Accessibility Settings</strong>. If DockPing is already on but the app still asks for permission, remove its old entry with − and add the installed copy with +. Future signed updates should retain access.</p>
-<p><a href="/DockPing-0.1.5-arm64.dmg.sha256" download>Download the SHA-256 checksum</a> or compare it with the value in the <a href="https://github.com/kirbybach/dockping#download-for-mac">README</a>.</p>
+<p><a href="/DockPing-0.1.6-arm64.dmg.sha256" download>Download the SHA-256 checksum</a> or compare it with the value in the <a href="https://github.com/kirbybach/dockping#download-for-mac">README</a>.</p>
 </details>
 <details><summary>Can I turn on live resizing later?</summary><p>Yes. Click the bird in the menu bar and open <strong>Settings → Widget</strong>. Turn on <strong>Follow live Dock resizing</strong> and use <strong>Open Accessibility Settings</strong> if prompted. Allow DockPing in macOS. With ChatGPT open and the widget beside your bottom Dock, look for <strong>Live Dock sizing active</strong>.</p></details>
 <details><summary>How do I get updates?</summary><p>Click the bird in the menu bar and choose <strong>Check for Updates</strong>. Turn on <strong>Automatically Check for Updates</strong> for a daily check. DockPing requests the latest version from this site without sending chat data. You choose when to download and install it.</p></details>
