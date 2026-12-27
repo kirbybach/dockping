@@ -309,9 +309,12 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
   .story.scrubbing .desktop,.story.scrubbing .desktop *{cursor:none}
 }
 
-.scenes{position:absolute;inset:0 14px clamp(18px,4svh,44px);grid-template-columns:minmax(0,1fr);place-items:center;pointer-events:none}
+.scenes{position:absolute;inset:0 14px clamp(18px,4svh,44px);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;justify-items:center;align-items:center;row-gap:clamp(14px,2.6svh,26px);pointer-events:none}
 .active .scenes{display:grid}
-.pane{grid-area:1/1;width:min(100%,732px);opacity:0;visibility:hidden;background:white;color:#202123;border-radius:19px;text-align:left;letter-spacing:-.018em;overflow:hidden;box-shadow:0 24px 60px #0a243333,0 4px 14px #0a243315,0 0 0 1px #18252d20}
+.scene-narration{grid-area:1/1;display:grid;place-items:center;width:100%;color:var(--ink);font-size:clamp(23px,3vw,38px);font-weight:590;letter-spacing:-.042em;line-height:1.13;text-align:center}
+.scene-narration p{grid-area:1/1;max-width:100%;opacity:0;visibility:hidden;text-wrap:balance}
+.scene-narration em{font:italic 1.08em/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.055em}
+.pane{grid-area:2/1;width:min(100%,732px);opacity:0;visibility:hidden;background:white;color:#202123;border-radius:19px;text-align:left;letter-spacing:-.018em;overflow:hidden;box-shadow:0 24px 60px #0a243333,0 4px 14px #0a243315,0 0 0 1px #18252d20}
 .notes{width:min(100%,642px)}
 .tools,.sample-title{display:flex;align-items:center;gap:22px;color:#62676b;height:54px;padding:0 20px;border-bottom:1px solid #eee}
 .lights{flex:none;width:12px;height:12px;border-radius:50%;background:#ff5f57;box-shadow:20px 0 #febc2e,40px 0 #28c840;margin-right:40px}
@@ -356,7 +359,10 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 }
 @media(max-width:590px){.active.playing nav{gap:13px}.tools{height:46px}}
 @media(max-width:400px){.active.playing nav a:last-child{display:none}}
+@media(max-width:590px){.scene-narration{font-size:clamp(19px,5vw,25px)}}
 @media(max-height:690px){
+  .scene-narration{font-size:clamp(18px,2.7vw,27px)}
+  .scenes{row-gap:10px}
   .sample{padding-bottom:16px;font-size:15px}.sample-title{height:41px}
   .bubble{margin:6px 0 12px auto;padding:8px 13px}.sample .changes{margin-bottom:10px}
   .sample .response{padding:10px}.scenes{bottom:14px}
@@ -386,6 +392,12 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <button id="watch" type="button" aria-haspopup="dialog" aria-controls="film"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 7.6v8.8l6.6-4.4Z" fill="currentColor"/></svg><span>Watch demo</span></button></div>
 </div>
 <div class="scenes" inert aria-hidden="true">
+  <div class="scene-narration">
+    <p>You're writing <em>release notes.</em></p>
+    <p>Then Codex needs <em>your approval.</em></p>
+    <p>DockPing <em>gets your attention.</em></p>
+    <p>One click and <em>you're back.</em></p>
+  </div>
   <div class="pane notes">
     <div class="tools">
       <div class="lights"></div>
@@ -834,6 +846,7 @@ function setupStory() {
   const story = find(".story"), desktop = find(".desktop"), intro = find(".intro");
   const notes = find(".notes"), typed = find(".typed"), chat = find(".conversation");
   const cursor = find(".pointer"), run = chat.querySelector(".run");
+  const narration = [...document.querySelectorAll(".scene-narration p")];
   const approval = chat.querySelector(".response"), testing = find(".testing"), passed = find(".passed");
   const start = find("#start"), skip = find("#skip");
   const line = "Write the release notes";
@@ -906,6 +919,13 @@ function setupStory() {
     const fade = between(0,10) - between(90,100);
     intro.inert = fade > .65;
     show(intro, 1-fade, 'translateY('+(-38*fade)+'px) scale('+(1-.035*fade)+')');
+    // Narration follows the four visible beats, including reverse scrolling.
+    const beats = [[9,15,30,32],[32,34,39,41],[41,43,49,51],[51,55,86,91]];
+    narration.forEach((caption, i) => {
+      const [start, full, hold, end] = beats[i];
+      const appear = between(start,full), leave = between(hold,end);
+      show(caption, appear-leave, 'translateY('+(8*(1-appear)-7*leave)+'px)');
+    });
 
     // Notes comes forward. The widget slides away until a request arrives.
     const enter = between(7,17), open = between(50,58), exit = between(87,94);
