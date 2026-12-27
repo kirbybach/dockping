@@ -2,7 +2,7 @@ struct Settings: Codable, Equatable {
   var enabled = false
   var left = false
   var quiet = false
-  var hideTitles = true
+  var hideTitles = false
   var accessibility = false
   var sidebar = false
   var controls = false

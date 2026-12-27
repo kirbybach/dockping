@@ -48,7 +48,7 @@ In 0.1.4 and later, choose **Check for Updates** from the bird menu or enable **
 
 ## Privacy and limits
 
-The onboarding preview uses fictional data. Once enabled, the reader checks recent activity while the desktop app is running. It reads local Codex metadata from the default Mac profile’s state and history databases in read-only mode. It uses turn status, identifiers and times. Turning off Hide chat titles also reads names. This profile can include conversations from other signed-in accounts. Titles and snapshots stay in memory. DockPing persists preferences, has no telemetry and never sends chats to a DockPing server.
+The onboarding preview uses fictional data. Once enabled, the reader checks recent activity while the desktop app is running. It reads local Codex metadata from the default Mac profile’s state and history databases in read-only mode. It uses turn status, identifiers and times. Starting with 0.1.7, new installs show chat titles by default. Select **Hide chat titles** before starting or under **Settings → Activity & privacy** to keep names hidden. Upgrades keep your saved choice. This profile can include conversations from other signed-in accounts. Titles and snapshots stay in memory. DockPing persists preferences, has no telemetry and never sends chats to a DockPing server.
 
 | Optional check | What it does |
 | --- | --- |

@@ -124,9 +124,10 @@ print("Status, sidebar labels, prompt controls and validated navigation passed")
 
 private func checkPrivacyDefaults() {
     var settings = Settings()
-    require(!settings.enabled && settings.hideTitles && !settings.usage && !settings.shortcut &&
+    require(!settings.enabled && !settings.hideTitles && !settings.usage && !settings.shortcut &&
             !settings.sidebar && !settings.controls && !settings.accessibility && !settings.questions,
-            "A fresh profile activated a reader, shortcut or title")
+            "Fresh profiles should show titles but leave monitoring and optional checks off")
+    settings.hideTitles = true
     settings.enabled = true
     settings.left = true
     settings.sidebar = true
@@ -143,7 +144,10 @@ private func checkPrivacyDefaults() {
     settings.dockGap = -9
     settings.widgetWidth = 800
     require(settings.dockGap == 3 && settings.widgetWidth == 432, "Geometry bounds")
-    print("Private defaults and isolated option persistence passed")
+    settings.hideTitles = false
+    let visible = try! JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
+    require(!visible.hideTitles, "Lost the saved choice to show titles")
+    print("Visible titles by default and saved privacy choices passed")
 }
 
 checkPrivacyDefaults()

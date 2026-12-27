@@ -161,10 +161,11 @@ struct Preferences: View {
           }
           Label("Review and answer every request in ChatGPT.", systemImage: "hand.raised")
         }.frame(maxWidth: .infinity, alignment: .leading)
-        Text(
-          "Starting reads recent Codex activity on this Mac while ChatGPT runs. Titles stay hidden. Extra checks and account usage are off by default. Keep native alerts on in case a request is missed."
-        )
-        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 6) {
+          Toggle("Hide chat titles", isOn: $model.settings.hideTitles)
+          Text("After you start, DockPing reads local Codex activity while ChatGPT runs. Chat titles appear unless hidden. Extra checks and usage are off by default.")
+            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }.frame(maxWidth: .infinity, alignment: .leading)
         HStack {
           Button("Later", action: complete)
           Spacer()
