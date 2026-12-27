@@ -8,7 +8,7 @@ See which Codex chat needs you, right beside your Mac Dock. Click the widget to 
 
 ## Download for Mac
 
-[DockPing 0.1.8 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.8-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.8-arm64.dmg.sha256)
+[DockPing 0.1.9 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.9-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.9-arm64.dmg.sha256)
 
 The app is signed with Developer ID and notarized by Apple. It requires macOS 14 or later and the ChatGPT desktop app with Codex. Open the DMG, drag DockPing onto Applications, eject the disk image, open DockPing from Applications and choose **Start DockPing**. Quit any earlier version before replacing it.
 
@@ -18,9 +18,9 @@ For precise spacing, choose **Enable Live Resizing** on the next screen. Turn on
 
 If live sizing needs permission again, open the bird menu and select **Settings → Widget → Open Accessibility Settings**. If DockPing is already allowed but the app still asks, remove the stale entry and add the installed copy. Later updates signed with the same identity should retain the permission.
 
-To verify the disk image, run `shasum -a 256 DockPing-0.1.8-arm64.dmg` and compare the result with the published SHA-256 digest.
+To verify the disk image, run `shasum -a 256 DockPing-0.1.9-arm64.dmg` and compare the result with the published SHA-256 digest.
 
-`undefined`
+`93acdef53f8eb057e6cd59706329ab549475e2b71ce56e08df23c9c3bb53d82f`
 
 ## Build from source
 
@@ -41,7 +41,7 @@ In 0.1.4 and later, choose **Check for Updates** from the bird menu or enable **
 ## How it works
 
 - **Click** the widget to return to the displayed chat. When DockPing cannot verify the destination it opens the desktop app. It never chooses a conversation by title.
-- **Option-click** for the list. Requests come first. The menu bar counts identified requests even when the Dock hides. A question mark indicates an unconfirmed hint.
+- **Option-click** for the list. Requests come first. The menu bar counts identified requests even when the Dock hides. A single orange question mark indicates an unconfirmed request. If a source goes offline, the menu shows the loss of coverage and the widget clears any request it can no longer detect.
 - **Right-click** for settings. Pick a side, turn on requests-only mode or disable the bounce. Only new requests bounce while visible. Reduce Motion disables the bounce. A side Dock or a crowded screen can leave only the menu bar available.
 - **Next Request** cycles through waiting conversations. The optional shortcut is Control + Option + Command + Return. If it is taken, use the menu.
 - **Activity Sources** shows what is available. Use Pause Monitoring to stop reading. Clear finished only dismisses results for this session.
@@ -53,8 +53,8 @@ The onboarding preview uses fictional data. Once enabled, the reader checks rece
 | Optional check | What it does |
 | --- | --- |
 | Structured questions | SQLite checks recent turn items for question IDs without a matching reply. The app gets pending IDs, not message text. |
-| Visible prompt buttons | Uses Accessibility to detect pairs of approval or reply buttons in ChatGPT. It never clicks them. |
-| Sidebar checks | Off by default. Uses Accessibility to read visible status labels. Hidden, translated or unlabeled rows can be missed. |
+| Visible prompt buttons | Uses Accessibility to detect approval or reply button pairs and explicit stop-generation controls in ChatGPT. A running chat with no verified link appears as ChatGPT. DockPing never clicks these buttons. |
+| Sidebar checks | Off by default. Uses Accessibility to read visible status labels. A newer running signal for the same verified chat can supersede a previous result while local history catches up. Hidden, translated or unlabeled rows can be missed. |
 | Live resizing | Uses Accessibility to measure the Dock. Basic placement works without this permission. |
 | Update checks (0.1.4+) | Requests a small version file from dockping.kirbybach.me over HTTPS. No chat information or account identifiers are sent. The host receives standard network information such as your IP address. |
 | Codex usage | Asks the running app’s signed-in Codex client for account limits and token totals. This can contact the account service. The ring shows the lowest remaining percentage. Turn this off to stop reads and clear the display. |
