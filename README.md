@@ -40,10 +40,10 @@ In 0.1.4 and later, choose **Check for Updates** from the bird menu or enable **
 
 ## How it works
 
-- **Click** to open the displayed chat. The widget then shows the next waiting or running chat. If none are active, clicks cycle through recent chats. Opening a chat leaves its requests pending until you respond. When DockPing cannot verify the destination it opens the desktop app. It never chooses a conversation by title.
+- **Click** to open the displayed chat. The widget continues showing the highest-priority chat until its activity changes. Opening a chat leaves its requests pending until you respond. When DockPing cannot verify the destination it opens the desktop app. It never chooses a conversation by title.
 - **Option-click** for the list. Requests come first. The menu bar counts identified requests even when the Dock hides. A single orange question mark indicates an unconfirmed request. If a source goes offline, the menu shows the loss of coverage and the widget clears any request it can no longer detect.
 - **Right-click** for settings. Pick a side, turn on requests-only mode or disable the bounce. Only new requests bounce while visible. Reduce Motion disables the bounce. A side Dock or a crowded screen can leave only the menu bar available.
-- **Next Request** cycles through waiting conversations. The optional shortcut is Control + Option + Command + Return. If it is taken, use the menu.
+- **Next Request** opens the highest-priority waiting conversation. The optional shortcut is Control + Option + Command + Return. If it is taken, use the menu.
 - **Activity Sources** shows separate connection checks for the ChatGPT catalog and local Codex. **Recent** means the chat was updated without an explicit running or completion signal. The desktop app can delay or omit updates. Use Pause Monitoring to stop reading. Clear finished only dismisses results for this session.
 
 ## Privacy and limits
