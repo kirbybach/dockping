@@ -163,7 +163,8 @@ struct Preferences: View {
         }.frame(maxWidth: .infinity, alignment: .leading)
         VStack(alignment: .leading, spacing: 6) {
           Toggle("Hide chat titles", isOn: $model.settings.hideTitles)
-          Text("After you start, DockPing reads local Codex activity while ChatGPT runs. Chat titles appear unless hidden. Extra checks and usage are off by default.")
+          Toggle("Check visible prompt buttons", isOn: $model.settings.controls)
+          Text("When you start, DockPing reads local Codex activity. With Accessibility access, it can also spot approval and reply buttons in ChatGPT.")
             .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }.frame(maxWidth: .infinity, alignment: .leading)
         HStack {
@@ -313,7 +314,9 @@ private struct ResizeSetup: View {
           } else {
             Text("Choose **Enable Live Resizing**, then turn on **DockPing** in System Settings. macOS requires Accessibility access to measure the Dock.")
           }
-          Text("This does not enable extra chat checks. If you skip this step, DockPing estimates the Dock size.")
+          Text(model.settings.controls
+            ? "Prompt checks use the same permission. Without access, local status still works."
+            : "If you skip this step, DockPing estimates the Dock size.")
             .font(.callout).foregroundStyle(.secondary)
         }
       }

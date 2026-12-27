@@ -48,9 +48,11 @@ private func checkResizeSetup() {
         checkLayout()
         require(defaults.data(forKey: Options.key) == nil, "Showing setup started monitoring")
         require(!model.settings.hideTitles, "Welcome should show titles by default")
+        require(model.settings.controls && !model.consent, "Prompt preference should default on without granting access")
+        model.settings.controls = false
         model.settings.hideTitles = true
         let saved = Options(defaults: defaults).settings
-        require(saved.hideTitles && !saved.enabled, "Hiding titles before starting should persist without monitoring")
+        require(saved.hideTitles && !saved.controls && !saved.enabled, "Privacy choices should persist before monitoring starts")
         model.settings.enabled = true
         checkLayout()
         require(!model.settings.accessibility, "Starting DockPing requested live resizing")
@@ -62,6 +64,7 @@ private func checkResizeSetup() {
         var expected = Settings()
         expected.enabled = true
         expected.hideTitles = true
+        expected.controls = false
         expected.accessibility = true
         require(prompts == 1 && !model.consent && Options(defaults: defaults).settings == expected,
                 "Resizing changed unrelated preferences or assumed permission")
