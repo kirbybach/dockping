@@ -8,17 +8,17 @@ See which Codex chat needs you, right beside your Mac Dock. Click the widget to 
 
 ## Download for Mac
 
-[DockPing 0.1.7 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.7-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.7-arm64.dmg.sha256)
+[DockPing 0.1.8 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.8-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.8-arm64.dmg.sha256)
 
 The app is signed with Developer ID and notarized by Apple. It requires macOS 14 or later and the ChatGPT desktop app with Codex. Open the DMG, drag DockPing onto Applications, eject the disk image, open DockPing from Applications and choose **Start DockPing**. Quit any earlier version before replacing it.
 
-For precise spacing, choose **Enable Live Resizing** on the next screen. Turn on **DockPing** in macOS System Settings and approve the prompt. The setup screen detects access automatically. With ChatGPT open and the widget visible beside the bottom Dock, look for **Live Dock sizing active**. Choose **Skip for Now** to use estimated sizing instead. Other chat checks stay off.
+For precise spacing, choose **Enable Live Resizing** on the next screen. Turn on **DockPing** in macOS System Settings and approve the prompt. The setup screen detects access automatically. With ChatGPT open and the widget visible beside the bottom Dock, look for **Live Dock sizing active**. Choose **Skip for Now** to use estimated sizing instead. Starting in 0.1.8, **Check visible prompt buttons** is on by default for new installs. It uses the same Accessibility permission. Turn it off on the welcome screen or in **Settings → Activity & privacy**. Updates keep your saved choice.
 
 **Upgrading?** Quit DockPing and replace the old app in the same Applications folder. Keep just one installed copy. If you used a preview, macOS may ask you to allow Accessibility again.
 
 If live sizing needs permission again, open the bird menu and select **Settings → Widget → Open Accessibility Settings**. If DockPing is already allowed but the app still asks, remove the stale entry and add the installed copy. Later updates signed with the same identity should retain the permission.
 
-To verify the disk image, run `shasum -a 256 DockPing-0.1.7-arm64.dmg` and compare the result with the published SHA-256 digest.
+To verify the disk image, run `shasum -a 256 DockPing-0.1.8-arm64.dmg` and compare the result with the published SHA-256 digest.
 
 `undefined`
 
@@ -53,7 +53,8 @@ The onboarding preview uses fictional data. Once enabled, the reader checks rece
 | Optional check | What it does |
 | --- | --- |
 | Structured questions | SQLite checks recent turn items for question IDs without a matching reply. The app gets pending IDs, not message text. |
-| Visible prompt and sidebar checks | Use macOS Accessibility to inspect prompt controls and visible sidebar activity. Hidden, translated or unlabeled rows can be missed. |
+| Visible prompt buttons | Uses Accessibility to detect pairs of approval or reply buttons in ChatGPT. It never clicks them. |
+| Sidebar checks | Off by default. Uses Accessibility to read visible status labels. Hidden, translated or unlabeled rows can be missed. |
 | Live resizing | Uses Accessibility to measure the Dock. Basic placement works without this permission. |
 | Update checks (0.1.4+) | Requests a small version file from dockping.kirbybach.me over HTTPS. No chat information or account identifiers are sent. The host receives standard network information such as your IP address. |
 | Codex usage | Asks the running app’s signed-in Codex client for account limits and token totals. This can contact the account service. The ring shows the lowest remaining percentage. Turn this off to stop reads and clear the display. |
