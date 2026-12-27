@@ -1,0 +1,40 @@
+name: Verify Mac download
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-download.yml'
+      - 'Tools/verify-release.sh'
+      - 'site/version.json'
+      - 'site/index.html'
+      - 'site/*.dmg.sha256'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the delivered installer and the app on the mounted volume
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
+          file="DockPing-$version-arm64.dmg"
+          base=https://dockping.kirbybach.me
+          curl --fail --silent --show-error --retry 2 "$base/$file" -o "$file"
+          curl --fail --silent --show-error --retry 2 "$base/$file.sha256" -o "$file.sha256"
+          cmp "$file.sha256" "site/$file.sha256"
+          shasum -a 256 -c "site/$file.sha256"
+          hdiutil verify "$file"
+          volume=$(mktemp -d)
+          hdiutil attach -readonly -noautoopen -nobrowse -mountpoint "$volume" "$file"
+          trap 'hdiutil detach "$volume"' EXIT
+          app="$volume/DockPing.app"
+          Tools/verify-release.sh "$app"
+          xcrun stapler validate "$app"
+          spctl --assess --type execute --verbose=4 "$app"

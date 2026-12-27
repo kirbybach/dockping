@@ -52,8 +52,8 @@ def layout(store, volume_date, picture_date, parent, picture):
     store.write_bytes(data.replace(encoded, b'alis' + encoded[4:]))
     return alias
 
-def make(app, output, tmp):
-    run('codesign', '--verify', '--strict', '--deep', app)
+def build_image(app, output, tmp):
+    """Lay out and verify the disk image for an already verified app bundle."""
     root = tmp/'volume'
     (root/'.background').mkdir(parents=True)
     run('ditto', app, root/'DockPing.app')
@@ -118,4 +118,5 @@ def make(app, output, tmp):
 if __name__ == '__main__':
     app, destination = map(Path, sys.argv[1:])
     with tempfile.TemporaryDirectory() as temp:
-        make(app.resolve(), destination.resolve(), Path(temp))
+        run('codesign', '--verify', '--strict', '--deep', app.resolve())
+        build_image(app.resolve(), destination.resolve(), Path(temp))
