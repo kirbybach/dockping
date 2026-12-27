@@ -8,7 +8,7 @@ See which Codex chat needs you, right beside your Mac Dock. Click the widget to 
 
 ## Download for Mac
 
-[DockPing 0.1.9 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.9-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.9-arm64.dmg.sha256)
+[DockPing 0.1.10 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.10-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.10-arm64.dmg.sha256)
 
 The app is signed with Developer ID and notarized by Apple. It requires macOS 14 or later and the ChatGPT desktop app with Codex. Open the DMG, drag DockPing onto Applications, eject the disk image, open DockPing from Applications and choose **Start DockPing**. Quit any earlier version before replacing it.
 
@@ -18,7 +18,7 @@ For precise spacing, choose **Enable Live Resizing** on the next screen. Turn on
 
 If live sizing needs permission again, open the bird menu and select **Settings → Widget → Open Accessibility Settings**. If DockPing is already allowed but the app still asks, remove the stale entry and add the installed copy. Later updates signed with the same identity should retain the permission.
 
-To verify the disk image, run `shasum -a 256 DockPing-0.1.9-arm64.dmg` and compare the result with the published SHA-256 digest.
+To verify the disk image, run `shasum -a 256 DockPing-0.1.10-arm64.dmg` and compare the result with the published SHA-256 digest.
 
 `93acdef53f8eb057e6cd59706329ab549475e2b71ce56e08df23c9c3bb53d82f`
 
