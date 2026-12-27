@@ -47,8 +47,6 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private let updates = UpdateChecks()
   private var preferencesWindow: PreferencesWindow?
   private var pid: pid_t?
-  private var visibility: Bool?
-  private var visibilityTimer: Timer?
   private var options: Settings { model.settings }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
@@ -61,6 +59,10 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     panel.onSettings = { [weak self] in self?.preferences() }
     panel.onList = { [weak self] in self?.showChats() }
     chats.changed = { [weak self] snapshot in self?.receive(snapshot) }
+    panel.onVisibility = { [weak self] shown in
+      self?.usage.visibilityChanged(shown)
+      self?.chats.visibilityChanged(shown)
+    }
     usage.changed = { [weak self] _ in self?.render() }
     shortcut.onPress = { [weak self] in self?.nextRequest() }
     model.onChange = { [weak self] in self?.sync() }
@@ -87,7 +89,6 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
 
   func applicationWillTerminate(_ notification: Notification) {
-    visibilityTimer?.invalidate()
     shortcut.setEnabled(false)
     panel.hide()
     usage.follow(nil)
@@ -127,25 +128,7 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         ? "Monitoring paused"
         : pid == nil ? "Open ChatGPT to begin" : "Click for a chat · Option-click for the list"
     }
-    visibilityTimer?.invalidate()
-    visibility = nil
     render()
-    if next != nil && (s.sidebar || s.controls || s.usage) {
-      monitorVisibility()
-      let timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-        MainActor.assumeIsolated { self?.monitorVisibility() }
-      }
-      timer.tolerance = 0.15
-      visibilityTimer = timer
-    }
-  }
-
-  private func monitorVisibility() {
-    let shown = panel.isVisible
-    guard visibility != shown else { return }
-    visibility = shown
-    chats.visibilityChanged(shown)
-    usage.visibilityChanged(shown)
   }
 
   private func receive(_ snapshot: ChatSnapshot) {

@@ -34,6 +34,46 @@ func checkChatCatalog() throws {
         ('other','\(UUID())','Local',99999,99999,'chatgpt',0,3),
         ('cloud','invalid','Broken',99999,99999,'chatgpt',0,3);
         """)
+    // The desktop catalog can stay idle throughout a running turn.
+    // Selection and a Stop control must belong to the very same window.
+    func live(_ sample: ChatSidebar.Sample, local: [ChatRow] = [], controls: Bool = true,
+              sidebar: Bool = true, hide: Bool = false) -> ChatSnapshot {
+        ChatSnapshot.sampled(local: local, catalog: read(!hide), window: sample, dismissed: [],
+            sidebar: sidebar, requests: false, controls: controls, questionsAvailable: false, privateTitles: hide)
+    }
+    let target = ChatLink(URL(string: "https://chatgpt.com/c/\(key)"))!
+    let other = ChatLink(URL(string: "https://chatgpt.com/c/\(unread)"))!
+    let empty = ChatSidebar.Sample(state: .connected, controlsAvailable: true)
+    var window = empty
+    window.observeWindow(.thinking, selection: [target])
+    let running = live(window)
+    require(running.direct?.destination == target.url && running.thinking == 1 && running.headline == "My chat" &&
+            running.generationVisible, "Window-specific activity lost the selected chat")
+    require(live(window, hide: true).headline == "ChatGPT" && live(window, hide: true).direct?.title == "ChatGPT",
+            "Selected row exposed private title")
+    require(live(window, controls: false).thinking == 0 && live(window, sidebar: false).direct == nil,
+            "Ignored an activity consent toggle")
+    require(live(empty).thinking == 0 && !live(empty).generationVisible, "Control survived next scan")
+    var separated = empty
+    separated.observeWindow(.thinking, selection: [])
+    separated.observeWindow(nil, selection: [target])
+    require(live(separated).direct == nil && live(separated).thinking == 1, "Borrowed a link from another window")
+    for selection: [ChatLink?] in [[nil], [target, other], [target, nil]] {
+        var ambiguous = empty
+        ambiguous.observeWindow(.thinking, selection: selection)
+        require(live(ambiguous).direct == nil, "Ambiguous sidebar selection created a link")
+    }
+    var simultaneous = window
+    simultaneous.observeWindow(.thinking, selection: [other])
+    require(live(simultaneous).thinking == 2, "Two distinct working windows collapsed")
+    var request = window
+    request.rows = [SidebarLabels.parse(labels: ["My chat", "Needs approval"], url: target.url)!]
+    require(live(request).detail == "Needs approval" && live(request).attention == 1,
+            "Generation masked a request")
+    let idle = ChatRow(source: .local, id: key, title: "Local", phase: .done, timestamp: 90, turn: "past")
+    require(live(window, local: [idle]).direct?.destination == idle.destination &&
+            live(window, local: [idle]).thinking == 1, "Local link lost during active work")
+    require(live(empty, local: [idle]).thinking == 0, "Local control persisted after clearing")
     let initial = read()!
     require(initial.count == 2 && initial.map(\.phase) == [.recent,.unread], "Recency mistaken for running")
     write("UPDATE local_thread_catalog SET chatgpt_async_status=3 WHERE thread_id='\(key)'")

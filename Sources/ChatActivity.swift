@@ -130,6 +130,7 @@ struct ChatSnapshot: Equatable {
     var sidebar = SidebarState.off
     var requestsAvailable = false
     var controlsAvailable = false
+    var generationVisible = false
     var limited = false
     var privateTitles = false
     var requests: [ChatRow] { rows.filter(\.request) }
@@ -173,12 +174,28 @@ struct ChatSnapshot: Equatable {
                 combined.append(chat)
             }
         }
-        let rows = merged(local: combined, sidebar: connected ? window.rows : [], dismissed: dismissed)
+        // Preserve Tempo's explicit sidebar states and request priority.
+        // A verified stop control can fill in a missing spinner for a chat.
+        var observed = connected ? window.rows : []
+        let generating = visible && window.prompts.contains(.thinking)
+        if connected && generating {
+            for link in window.generating {
+                if let i = combined.firstIndex(where: { $0.id.lowercased() == link.id }) {
+                    if !combined[i].phase.live { combined[i].phase = .thinking }
+                } else if let i = observed.firstIndex(where: { $0.linkedID == link.id }) {
+                    if !observed[i].phase.live { observed[i].phase = .thinking }
+                } else {
+                    observed.append(ChatRow(source: .sidebar, id: link.id, title: "ChatGPT",
+                        phase: .thinking, timestamp: 0, turn: "", link: link))
+                }
+            }
+        }
+        let rows = merged(local: combined, sidebar: observed, dismissed: dismissed)
         let limited = local == nil || (requests && !questionsAvailable) ||
             (controls && !visible) || (sidebar && !connected)
         return ChatSnapshot(rows: visible && !window.prompts.isEmpty ? including(prompts: window.prompts, in: rows) : rows,
             localAvailable: local != nil, catalogAvailable: catalog != nil, sidebar: sidebar ? window.state : .off,
-            requestsAvailable: questionsAvailable, controlsAvailable: visible,
+            requestsAvailable: questionsAvailable, controlsAvailable: visible, generationVisible: generating,
             limited: limited, privateTitles: privateTitles)
     }
 
@@ -554,9 +571,9 @@ final class ChatMonitor {
             last > 0 && Self.canReuseWindow(age:stamp-last, hidden:!visible, observing:windowSignals != nil,
                                             changed:dirty, manual:manual, pending:snapshot.needsAttention)
         }
-        let skipControls = controls && snapshot.controlsAvailable && quiet(lastControlsRead) &&
+        let skipControls = controls && !snapshot.generationVisible && snapshot.controlsAvailable && quiet(lastControlsRead) &&
             !snapshot.rows.contains { $0.source == .window }
-        let skipSidebar = enabled && snapshot.sidebar == .connected &&
+        let skipSidebar = enabled && !snapshot.generationVisible && snapshot.sidebar == .connected &&
             (quiet(lastSidebarRead) || (!dirty && !Self.needsSidebarScan(age:stamp-lastSidebarRead,
                 foreground:NSRunningApplication(processIdentifier:pid)?.isActive == true,
                 manual:manual, pending:snapshot.needsAttention)))

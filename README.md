@@ -54,7 +54,7 @@ The onboarding preview uses fictional data. Once enabled, the reader checks rece
 | --- | --- |
 | Structured questions | SQLite checks recent turn items for question IDs without a matching reply. The app gets pending IDs, not message text. |
 | Visible prompt buttons | Uses Accessibility to detect approval or reply button pairs and explicit stop-generation controls in ChatGPT. A running chat with no verified link appears as ChatGPT. DockPing never clicks these buttons. |
-| Sidebar checks | Off by default. Uses Accessibility to read visible status labels. A newer running signal for the same verified chat can supersede a previous result while local history catches up. Hidden, translated or unlabeled rows can be missed. |
+| Sidebar checks | Off by default. Uses Accessibility to read visible status labels. When prompt checks are also on, a visible stop-generation button can identify work in a uniquely selected, linked sidebar chat in that window. Selection alone never indicates work. The widget rechecks stale activity when it appears. Hidden, translated or unlabeled rows can be missed. |
 | Live resizing | Uses Accessibility to measure the Dock. Basic placement works without this permission. |
 | Update checks (0.1.4+) | Requests a small version file from dockping.kirbybach.me over HTTPS. No chat information or account identifiers are sent. The host receives standard network information such as your IP address. |
 | Codex usage | Asks the running app’s signed-in Codex client for account limits and token totals. This can contact the account service. The ring shows the lowest remaining percentage. Turn this off to stop reads and clear the display. |

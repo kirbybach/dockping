@@ -237,7 +237,7 @@ struct Preferences: View {
             }
             Section("Optional Accessibility checks") {
               Toggle("Check visible prompt buttons", isOn: $model.settings.controls)
-              Toggle("Read visible sidebar status labels", isOn: $model.settings.sidebar)
+              Toggle("Check visible sidebar activity and selection", isOn: $model.settings.sidebar)
               if (model.settings.controls || model.settings.sidebar) && !model.consent {
                 accessButton
               }
