@@ -220,6 +220,21 @@ private func checkHeadlineClick() {
     button.mouseDown(with:pointer(.leftMouseDown))
     button.mouseUp(with:pointer(.leftMouseUp,outside:true))
     require(opened.count == count && lists == 1, "Option-click or cancelled press triggered navigation")
+    var cycle = ChatAttention()
+    let queue = ChatSnapshot(rows: [running, row(other, .thinking)])
+    view.snapshot = cycle.presentation(queue)
+    view.onOpen = { [weak view] target in
+        guard let target else { return }
+        opened.append(target.destination)
+        cycle.didOpen(target)
+        view?.snapshot = cycle.presentation(queue)
+    }
+    button.mouseDown(with:pointer(.leftMouseDown))
+    button.mouseUp(with:pointer(.leftMouseUp))
+    require(opened.last == running.destination && view.snapshot.direct == queue.rows.last,
+            "Click did not advance to the other running chat")
+    require(button.accessibilityPerformPress() && opened.last == queue.rows.last?.destination &&
+            view.snapshot.direct == running, "VoiceOver did not open the next chat and wrap")
     print("Headline click, status changes during press, Option-click, unknown link and VoiceOver passed")
 }
 
