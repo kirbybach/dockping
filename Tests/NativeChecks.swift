@@ -6,6 +6,7 @@ func runNativeChecks() {
     app.setActivationPolicy(.prohibited)
     app.finishLaunching()
     checkSettingsPanel()
+    checkResizeSetup()
     checkUsageDuringDrag()
     checkHeadlineClick()
     checkCompactWidths()
@@ -27,6 +28,55 @@ private func checkSettingsPanel() {
         }
     }
     print("Welcome and Settings panel sizes, focus and Space behavior passed")
+}
+
+private func checkResizeSetup() {
+    MainActor.assumeIsolated {
+        let suite = "DockPing.onboarding.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = Options(defaults: defaults)
+        model.refreshSizing(access: false)
+        let window = PreferencesWindow(model: model, welcome: true)
+        defer { window.panel.close() }
+        let host = window.panel.contentView!
+        func checkLayout() {
+            host.layoutSubtreeIfNeeded()
+            require(host.fittingSize.width <= 464 && (380...550).contains(host.fittingSize.height),
+                    "Resize setup panel does not fit")
+        }
+        checkLayout()
+        require(defaults.data(forKey: Options.key) == nil, "Showing setup started monitoring")
+        model.settings.enabled = true
+        checkLayout()
+        require(!model.settings.accessibility, "Starting DockPing requested live resizing")
+        var prompts = 0
+        var changes = 0
+        model.onAccessChange = { changes += 1 }
+        model.enableLiveResizing { prompts += 1 }
+        checkLayout()
+        var expected = Settings()
+        expected.enabled = true
+        expected.accessibility = true
+        require(prompts == 1 && !model.consent && Options(defaults: defaults).settings == expected,
+                "Resizing changed unrelated preferences or assumed permission")
+        model.refreshSizing(access: true)
+        checkLayout()
+        require(model.consent && model.sizing != DockPanel.liveStatus, "Unmeasured Dock reported as live")
+        model.measurement = { DockPanel.liveStatus }
+        model.refreshSizing(access: true)
+        checkLayout()
+        require(changes == 1 && model.sizing == DockPanel.liveStatus, "Did not detect live sizing")
+        model.settings.accessibility = false
+        expected.accessibility = false
+        require(Options(defaults: defaults).settings == expected, "Skipping setup lost other settings")
+        model.enableLiveResizing { prompts += 1 }
+        require(prompts == 1 && model.settings.accessibility, "Repeated an existing grant")
+        model.measurement = { "Pointer sizing" }
+        model.refreshSizing(access: false)
+        require(!model.consent && changes == 2 && model.sizing != DockPanel.liveStatus, "Stale access")
+    }
+    print("Resize onboarding layout, opt-in, skip, relaunch, mock grant and revocation passed")
 }
 
 private func checkUsageDuringDrag() {

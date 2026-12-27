@@ -8,15 +8,19 @@ See which Codex chat needs you, right beside your Mac Dock. Click the widget to 
 
 ## Download for Mac
 
-[DockPing 0.1.4 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.4-preview-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.4-preview-arm64.dmg.sha256)
+[DockPing 0.1.5 for Apple silicon](https://dockping.kirbybach.me/DockPing-0.1.5-preview-arm64.dmg) · [SHA-256 checksum](https://dockping.kirbybach.me/DockPing-0.1.5-preview-arm64.dmg.sha256)
 
 This preview requires macOS 14 or later and the ChatGPT desktop app with Codex. Open the DMG, drag DockPing onto Applications, eject the disk image, open DockPing from Applications and choose **Start DockPing**. Quit any earlier version before replacing it.
 
-The preview uses an ad hoc signature. Apple has not notarized it, so macOS may block the first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445) and only open apps you trust. To check this specific archive, compare the result of `shasum -a 256 DockPing-0.1.4-preview-arm64.dmg` with the following value.
+For precise spacing, choose **Enable Live Resizing** on the next screen. Turn on **DockPing** in macOS System Settings and approve the prompt. The setup screen detects access automatically. With ChatGPT open and the widget visible beside the bottom Dock, look for **Live Dock sizing active**. Choose **Skip for Now** to use estimated sizing instead. Other chat checks stay off.
 
-`7cfd55b5af1c4455826bb5ee1763b6f17747c1fadfe8b5f19a23f9d21de4b2b2`
+The preview uses an ad hoc signature. Apple has not notarized it, so macOS may block the first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445) and only open apps you trust. To check this specific archive, compare the result of `shasum -a 256 DockPing-0.1.5-preview-arm64.dmg` with the following value.
 
-The [0.1.3 disk image](https://dockping.kirbybach.me/DockPing-0.1.3-preview-arm64.dmg) is still available. Both previews include adjustable Dock spacing and widget width. Right-click the widget to check the sizing mode. To measure the Dock directly, enable **Settings → Widget → Follow live Dock resizing** and grant DockPing Accessibility access. Without it, placement is estimated.
+`8033b8e7121dfaa8f842e70039db960f90da16476ed0e667a33917c258c37c5b`
+
+Already set up? Open the bird menu and choose **Settings → Widget → Follow live Dock resizing**. Select **Open Accessibility Settings** if prompted. If an older preview is already allowed but access is missing, remove its entry and add the current DockPing app from Applications. You can adjust the gap and width in Widget settings.
+
+Earlier downloads include [0.1.4](https://dockping.kirbybach.me/DockPing-0.1.4-preview-arm64.dmg) and [0.1.3](https://dockping.kirbybach.me/DockPing-0.1.3-preview-arm64.dmg).
 
 ## Build from source
 
@@ -32,7 +36,7 @@ open build/DockPing.app
 
 Select **Start DockPing**. A bird appears in your menu bar. Start a Codex conversation and look beside the bottom Dock. For regular use, quit DockPing and move the app from the build folder to Applications before enabling launch at login. The local build has an ad hoc signature. Rebuilding it may require you to renew optional Accessibility access. No package dependencies are required for a local build.
 
-In 0.1.4, choose **Check for Updates** from the bird menu or enable **Automatically Check for Updates**. Automatic checks are off by default. If enabled, DockPing checks the published version once a day and offers to open the download page when a newer build is available. You control installation. Older versions need a manual update.
+In 0.1.4 and later, choose **Check for Updates** from the bird menu or enable **Automatically Check for Updates**. Automatic checks are off by default. If enabled, DockPing checks the published version once a day and offers to open the download page when a newer build is available. You control installation. Older versions need a manual update.
 
 ## How it works
 

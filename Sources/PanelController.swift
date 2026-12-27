@@ -7,10 +7,14 @@ final class DockPanel: NSObject {
     var onOpen: ((ChatRow?) -> Void)?
     var onList: (() -> Void)?
     var onSettings: (() -> Void)?
+    func refreshAccess() {
+        if followRequested { refresh() }
+    }
+    static let liveStatus = "Live Dock sizing active"
     var sizingStatus: String {
         if !followRequested { return "Pointer sizing" }
         if !LiveDockRow.permitted { return "Pointer sizing · Accessibility needed for live measurements" }
-        return row.latest == nil ? "Pointer sizing" : "Live Dock sizing active"
+        return row.latest == nil ? "Pointer sizing" : Self.liveStatus
     }
     var isVisible: Bool { panel.isVisible && slide.end == 1 }
 

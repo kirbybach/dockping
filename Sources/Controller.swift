@@ -65,6 +65,7 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     shortcut.onPress = { [weak self] in self?.nextRequest() }
     model.onChange = { [weak self] in self?.sync() }
     model.onLayoutChange = { [weak self] in self?.render() }
+    model.onAccessChange = { [weak self] in self?.panel.refreshAccess() }
     model.measurement = { [weak self] in self?.panel.sizingStatus ?? "" }
     for name in [
       NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification,
@@ -79,7 +80,9 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
   {
-    preferences(welcome: UserDefaults.standard.data(forKey: Options.key) == nil)
+    // Coming back from System Settings should return to the setup step.
+    let inSetup = preferencesWindow?.welcome == true && preferencesWindow?.panel.isVisible == true
+    preferences(welcome: inSetup || UserDefaults.standard.data(forKey: Options.key) == nil)
     return true
   }
 

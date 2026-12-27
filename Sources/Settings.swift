@@ -4,6 +4,7 @@ import SwiftUI
 
 final class Options: ObservableObject {
   @Published var request = true
+  @Published var demoExpanded = false
   @Published var login = LoginItem.enabled
   @Published var consent = LiveDockRow.permitted
   @Published var tab = 0
@@ -11,7 +12,7 @@ final class Options: ObservableObject {
   @Published var settings: Settings {
     didSet {
       if oldValue != settings {
-        UserDefaults.standard.set(try? JSONEncoder().encode(settings), forKey: Self.key)
+        defaults.set(try? JSONEncoder().encode(settings), forKey: Self.key)
         if oldValue.dockGap != settings.dockGap || oldValue.widgetWidth != settings.widgetWidth {
           onLayoutChange?()
         } else { onChange?() }
@@ -21,17 +22,27 @@ final class Options: ObservableObject {
   @Published var notice = ""
   var onChange: (() -> Void)?
   var onLayoutChange: (() -> Void)?
+  var onAccessChange: (() -> Void)?
   var measurement: (() -> String)?
   @Published var sizing = ""
-  func refreshSizing() {
-    let access = LiveDockRow.permitted
-    if consent != access { consent = access }
+  func refreshSizing(access: Bool = LiveDockRow.permitted) {
+    if consent != access {
+      consent = access
+      onAccessChange?()
+    }
     let current = measurement?() ?? ""
     if current != sizing { sizing = current }
   }
-  init() {
+  func enableLiveResizing(openSettings: () -> Void) {
+    settings.accessibility = true
+    if !consent { openSettings() }
+  }
+
+  private let defaults: UserDefaults
+  init(defaults: UserDefaults = .standard) {
+    self.defaults = defaults
     settings =
-      UserDefaults.standard.data(forKey: Self.key).flatMap {
+      defaults.data(forKey: Self.key).flatMap {
         try? JSONDecoder().decode(Settings.self, from: $0)
       } ?? Settings()
   }
@@ -113,17 +124,13 @@ struct Preferences: View {
     }
   }
   private var accessButton: some View {
-    Button("Open Accessibility Settings…") {
-      if !LiveDockRow.permitted {
-        _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
-      }
-      NSWorkspace.shared.open(URL(string:
-        "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
-    }
+    Button("Open Accessibility Settings…") { openAccessibility() }
   }
   var body: some View {
     VStack(spacing: 16) {
-      if welcome {
+      if welcome && model.settings.enabled {
+        ResizeSetup(model: model, complete: complete)
+      } else if welcome {
         VStack(spacing: 6) {
           Text("Meet DockPing").font(.system(size: 26, weight: .bold))
           Text("Know when your agents need you.").foregroundStyle(.secondary)
@@ -162,8 +169,8 @@ struct Preferences: View {
           Button("Later", action: complete)
           Spacer()
           Button("Start DockPing") {
+            model.refreshSizing()
             model.settings.enabled = true
-            complete()
           }
           .keyboardShortcut(.defaultAction)
         }
@@ -188,7 +195,7 @@ struct Preferences: View {
               dimension("Widget width", $model.settings.widgetWidth, 166...432)
               Toggle("Follow live Dock resizing", isOn: $model.settings.accessibility)
               if model.settings.accessibility && !model.consent {
-                Text("Allow DockPing in Accessibility for precise placement. Until then the Dock size is estimated.")
+                Text("Turn on DockPing in macOS Settings. If it’s already on after an update, remove DockPing with − and add the new app with +.")
                   .font(.callout).foregroundStyle(.secondary)
                 accessButton
               } else if model.settings.accessibility {
@@ -243,15 +250,136 @@ struct Preferences: View {
       }
     }.padding(24).frame(width: 464)
       .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
-        if !welcome && NSApp.windows.contains(where: { $0.isVisible && $0.title == "DockPing Settings" }) {
+        let title = welcome ? "Welcome to DockPing" : "DockPing Settings"
+        if NSApp.windows.contains(where: { $0.isVisible && $0.title == title }) {
           model.refreshSizing()
         }
       }
       .onReceive(
         NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
       ) { _ in
-        model.consent = LiveDockRow.permitted
+        model.refreshSizing()
         model.login = LoginItem.enabled
       }
+  }
+}
+
+@MainActor
+private func openAccessibility() {
+  // Register this copy of DockPing so the user only has to flip its switch.
+  if !LiveDockRow.permitted {
+    let prompt = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+    _ = AXIsProcessTrustedWithOptions([prompt: true] as CFDictionary)
+  }
+  NSWorkspace.shared.open(URL(string:
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
+}
+
+private struct ResizeSetup: View {
+  @ObservedObject var model: Options
+  let complete: () -> Void
+  private var requested: Bool { model.settings.accessibility }
+  private var ready: Bool { requested && model.consent }
+  private var live: Bool { ready && model.sizing == DockPanel.liveStatus }
+
+  var body: some View {
+    VStack(spacing: 18) {
+      VStack(spacing: 6) {
+        Text(live ? "Live resizing is on" : ready ? "You’re all set" : "Follow your Dock")
+          .font(.system(size: 26, weight: .bold))
+        Text("Keep the same gap as your Dock grows or shrinks.")
+          .foregroundStyle(.secondary)
+      }
+      ResizePreview(expanded: $model.demoExpanded)
+      VStack(alignment: .leading, spacing: 10) {
+        if ready {
+          Label(live ? DockPanel.liveStatus : "Accessibility enabled", systemImage: "checkmark.circle.fill")
+            .foregroundStyle(.green).font(.headline)
+          Text(live
+            ? "Try dragging the Dock divider. DockPing will move with it."
+            : "DockPing will follow your bottom Dock when the widget is visible. Open ChatGPT to try it.")
+          Text("Adjust the gap and width anytime from the bird menu under Settings → Widget.")
+            .foregroundStyle(.secondary)
+        } else if requested {
+          Label("Waiting for macOS access", systemImage: "switch.2").font(.headline)
+          Text("Turn on **DockPing** in System Settings and approve the macOS prompt. This screen updates automatically.")
+          Text("Missing or already on? Use − to remove the old entry if needed, then + to add DockPing from Applications.")
+            .font(.callout).foregroundStyle(.secondary)
+        } else {
+          Label("Live resizing is optional", systemImage: "arrow.left.and.right").font(.headline)
+          if model.consent {
+            Text("Accessibility is already allowed. Turn on live resizing to measure the Dock directly.")
+          } else {
+            Text("Choose **Enable Live Resizing**, then turn on **DockPing** in System Settings. macOS requires Accessibility access to measure the Dock.")
+          }
+          Text("This does not enable extra chat checks. If you skip this step, DockPing estimates the Dock size.")
+            .font(.callout).foregroundStyle(.secondary)
+        }
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, minHeight: 128, alignment: .topLeading)
+      Divider()
+      HStack {
+        if ready {
+          Spacer()
+          Button("Done", action: complete).keyboardShortcut(.defaultAction)
+        } else {
+          Button("Skip for Now") {
+            model.settings.accessibility = false
+            complete()
+          }
+          Spacer()
+          Button(requested ? "Open System Settings…" : "Enable Live Resizing") {
+            model.refreshSizing()
+            model.enableLiveResizing { openAccessibility() }
+          }.keyboardShortcut(.defaultAction)
+        }
+      }.controlSize(.large)
+    }
+  }
+}
+
+// Both surfaces share a size and move together, leaving a constant gap.
+private struct ResizePreview: View {
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Binding var expanded: Bool
+  private var size: CGFloat { expanded && !reduceMotion ? 40 : 27 }
+
+  var body: some View {
+    HStack(spacing: 10) {
+      HStack(spacing: size * 0.11) {
+        ForEach(["folder.fill", "safari.fill", "terminal.fill", "note.text"], id: \.self) { icon in
+          Image(systemName: icon).resizable().scaledToFit()
+            .frame(width: size, height: size).foregroundStyle(.white)
+        }
+      }
+      .padding(size * 0.22)
+      .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: size * 0.38))
+      HStack(spacing: size * 0.17) {
+        Image(nsImage: PingMark.menuImage(enabled: true, waiting: false))
+          .resizable().scaledToFit().frame(width: size).foregroundStyle(.white)
+        VStack(alignment: .leading, spacing: 5) {
+          Capsule().fill(.white).frame(width: size * 1.35, height: 5)
+          Capsule().fill(.white.opacity(0.6)).frame(width: size, height: 4)
+        }
+      }
+      .padding(.horizontal, size * 0.32).frame(height: size * 1.44)
+      .background(Color(rgb: 0x09262d), in: RoundedRectangle(cornerRadius: size * 0.38))
+    }
+    .frame(maxWidth: .infinity, minHeight: 124)
+    .background(
+      LinearGradient(colors: [Color(rgb: 0x42777b), Color(rgb: 0x10222a)],
+                     startPoint: .topLeading, endPoint: .bottomTrailing),
+      in: RoundedRectangle(cornerRadius: 19))
+    .accessibilityHidden(true)
+    .task {
+      guard !reduceMotion else { return }
+      for _ in 0..<2 {
+        for value in [true, false] {
+          do { try await Task.sleep(for: .milliseconds(1250)) } catch { return }
+          withAnimation(.easeInOut(duration: 0.85)) { expanded = value }
+        }
+      }
+    }
   }
 }

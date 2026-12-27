@@ -193,10 +193,10 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <div class="hero">
 <h1>Know when your<br>agents <em>need you.</em></h1>
 <p class="lede">See which Codex chats need a reply or approval, right beside your Mac Dock. Click the alert to jump back in.</p>
-<div class="actions"><a class="cta" href="/DockPing-0.1.4-preview-arm64.dmg" download aria-describedby="requirements">
+<div class="actions"><a class="cta" href="/DockPing-0.1.5-preview-arm64.dmg" download aria-describedby="requirements">
 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M10 2v10m-4-4 4 4 4-4M3 13v3q0 1 1 1h12q1 0 1-1v-3"/></svg>Download for Mac</a></div>
 <p class="requirements" id="requirements">Free &amp; open source &nbsp;·&nbsp; Apple silicon &nbsp;·&nbsp; macOS 14+
-<span class="install-note">0.1.4 preview · macOS may block this unnotarized app. <a href="#install">Install help</a></span></p>
+<span class="install-note">0.1.5 preview · macOS may block this unnotarized app. <a href="#install">Install help</a></span></p>
 </div>
 <figure id="preview" aria-label="Interactive preview with fictional chats">
 <svg id="land" viewBox="0 0 1460 480" preserveAspectRatio="none" aria-hidden="true">
@@ -279,7 +279,7 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <ol>
 <li>Open the <strong>DockPing .dmg</strong> in Downloads and drag DockPing onto <strong>Applications</strong>.</li>
 <li>Open DockPing from Applications and choose <strong>Start DockPing</strong>. Keep the ChatGPT desktop app running with Codex.</li>
-<li>For live resizing, click the bird in your menu bar, open <strong>Settings → Widget</strong>, turn on <strong>Follow live Dock resizing</strong> and allow Accessibility access. This is optional.</li>
+<li>Choose <strong>Enable Live Resizing</strong>, then turn on <strong>DockPing</strong> in System Settings. DockPing confirms access automatically. You can also choose <strong>Skip for Now</strong>.</li>
 </ol>
 <p>This preview hasn’t been notarized by Apple. If macOS blocks it, see <a href="https://support.apple.com/en-us/102445" target="_blank" rel="noopener">Apple’s first-launch guide</a>.</p>
 </dialog>
@@ -288,9 +288,10 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <details id="install"><summary>How do I install DockPing?</summary>
 <p>Open the downloaded DMG and drag DockPing onto Applications. Eject the disk image, open DockPing from Applications and choose <strong>Start DockPing</strong>. You’ll need the ChatGPT desktop app with Codex on an Apple silicon Mac running macOS 14 or newer.</p>
 <p>Already using DockPing? Quit the older version before replacing it. If the widget stops following the Dock, check its Accessibility status in Settings → Widget.</p>
-<p>Preview 0.1.4 has an ad hoc signature and hasn’t been notarized by Apple. If macOS blocks it, read <a href="https://support.apple.com/en-us/102445">Apple’s first-launch guidance</a>. Only open software you trust. You can also <a href="https://github.com/kirbybach/dockping#build-from-source">build from source</a>.</p>
-<p><a href="/DockPing-0.1.4-preview-arm64.dmg.sha256" download>Download the SHA-256 checksum</a> or compare it with the value in the <a href="https://github.com/kirbybach/dockping#download-for-mac">README</a>.</p>
-<p>Previous preview · <a href="/DockPing-0.1.3-preview-arm64.dmg" download>DockPing 0.1.3</a> · <a href="/DockPing-0.1.3-preview-arm64.dmg.sha256" download>Checksum</a></p></details>
+<p>Preview 0.1.5 has an ad hoc signature and hasn’t been notarized by Apple. If macOS blocks it, read <a href="https://support.apple.com/en-us/102445">Apple’s first-launch guidance</a>. Only open software you trust. You can also <a href="https://github.com/kirbybach/dockping#build-from-source">build from source</a>.</p>
+<p><a href="/DockPing-0.1.5-preview-arm64.dmg.sha256" download>Download the SHA-256 checksum</a> or compare it with the value in the <a href="https://github.com/kirbybach/dockping#download-for-mac">README</a>.</p>
+<p>Earlier previews · <a href="/DockPing-0.1.4-preview-arm64.dmg" download>DockPing 0.1.4</a> · <a href="/DockPing-0.1.4-preview-arm64.dmg.sha256" download>Checksum</a> · <a href="/DockPing-0.1.3-preview-arm64.dmg" download>DockPing 0.1.3</a> · <a href="/DockPing-0.1.3-preview-arm64.dmg.sha256" download>Checksum</a></p></details>
+<details><summary>Can I turn on live resizing later?</summary><p>Yes. Click the bird in the menu bar and open <strong>Settings → Widget</strong>. Turn on <strong>Follow live Dock resizing</strong> and use <strong>Open Accessibility Settings</strong> if prompted. Allow DockPing in macOS. With ChatGPT open and the widget beside your bottom Dock, look for <strong>Live Dock sizing active</strong>.</p></details>
 <details><summary>How do I get updates?</summary><p>Click the bird in the menu bar and choose <strong>Check for Updates</strong>. Turn on <strong>Automatically Check for Updates</strong> for a daily check. DockPing requests the latest version from this site without sending chat data. You choose when to download and install it.</p></details>
 <details><summary>What happens when an agent needs me?</summary><p>DockPing puts waiting chats first. Click the widget to jump to the conversation, or Option-click to see the list. If DockPing can’t verify a link, it opens the desktop app instead. You always review and respond there.</p></details>
 <details><summary>Does it need Accessibility access?</summary><p>Basic status checks work without it. For precise placement, turn on <strong>Follow live Dock resizing</strong> in Settings → Widget and allow Accessibility access. You can adjust the gap and width there too. Optional checks use Accessibility to look for visible prompts and sidebar status labels. You can turn access off in System Settings. Some requests may be missed, so keep the app’s own notifications on.</p></details>
