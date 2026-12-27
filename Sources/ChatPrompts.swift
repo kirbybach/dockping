@@ -4,7 +4,7 @@ import ApplicationServices
 /// The delivery of a user-facing request and a tool starting are different
 /// events. A long command, a Send button, or a normal composer is not a request.
 enum PromptButton: Equatable {
-    case approve, reject, skip, submit
+    case approve, reject, skip, submit, stopGeneration
 
     init?(_ label: String) {
         let name = label.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -16,6 +16,8 @@ enum PromptButton: Equatable {
              "reject request", "no, cancel", "no, and tell codex what to do differently": self = .reject
         case "skip", "skip question", "skip all": self = .skip
         case "send", "send reply", "send answer", "submit", "submit answer", "submit answers": self = .submit
+        case "stop generating", "stop generating response", "stop response", "stop streaming",
+             "stop working", "stop turn", "stop agent": self = .stopGeneration
         default: return nil
         }
     }
@@ -41,6 +43,7 @@ enum PromptButton: Equatable {
         }
         if pair(.approve, .reject) { return .approval }
         if pair(.skip, .submit) { return .input }
+        if controls.contains(where: { $0.kind == .stopGeneration }) { return .thinking }
         return nil
     }
 }
@@ -86,7 +89,7 @@ struct PromptControls {
                       let names = attributes(next, ["AXTitle","AXDescription"]),
                       let kind = names.lazy.compactMap({ ($0 as? String).flatMap(PromptButton.init) }).first,
                       kind == .submit || pos[2] as? Bool != false else { continue }
-                guard group > 0 else { continue }
+                guard group > 0 || kind == .stopGeneration else { continue }
                 controls.append(.init(kind: kind, frame: frame, group: group))
                 if PromptButton.match(controls) == .approval { return .approval }
             } else if ["AXWindow","AXSheet","AXDialog","AXGroup","AXWebArea","AXScrollArea","AXSplitGroup",
@@ -105,7 +108,11 @@ extension ChatSnapshot {
     // A visible prompt has no verified link to a specific thread. Do not
     // assign it to whichever thread happened to update most recently.
     static func including(prompts: Set<ChatPhase>, in rows: [ChatRow]) -> [ChatRow] {
-        let missing = prompts.filter { phase in phase.needsYou && !rows.contains { $0.possible && $0.phase == phase } }
+        let missing = prompts.filter { phase in
+            // A Stop Generation button establishes activity, never identity or a second chat.
+            if phase == .thinking { return !rows.contains(where: \.running) }
+            return phase.needsYou && !rows.contains { $0.possible && $0.phase == phase }
+        }
         let extra = missing.map {
             ChatRow(source: .window, id: String($0.rawValue), title: "ChatGPT", phase: $0,
                     timestamp: 0, turn: "")

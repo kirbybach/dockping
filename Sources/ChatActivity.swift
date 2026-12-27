@@ -151,13 +151,38 @@ struct ChatSnapshot: Equatable {
     var headline: String { privateTitles ? "ChatGPT" : rows.first?.title ?? "ChatGPT" }
     var detail: String { rows.first?.status ?? coverage }
 
+    // Loss of coverage is a source status. Only current evidence can
+    // create a request. Reusing a previous alert here makes it self-sustaining.
+    static func sampled(local: [ChatRow]?, window: ChatSidebar.Sample, dismissed: Set<String>,
+                        sidebar: Bool, requests: Bool, controls: Bool,
+                        questionsAvailable: Bool, privateTitles: Bool) -> ChatSnapshot {
+        let connected = sidebar && window.state == .connected
+        let visible = controls && window.controlsAvailable
+        let rows = merged(local: local ?? [], sidebar: connected ? window.rows : [], dismissed: dismissed)
+        let limited = local == nil || (requests && !questionsAvailable) ||
+            (controls && !visible) || (sidebar && !connected)
+        return ChatSnapshot(rows: visible && !window.prompts.isEmpty ? including(prompts: window.prompts, in: rows) : rows,
+            localAvailable: local != nil, sidebar: sidebar ? window.state : .off,
+            requestsAvailable: questionsAvailable, controlsAvailable: visible,
+            limited: limited, privateTitles: privateTitles)
+    }
+
     static func merged(local: [ChatRow], sidebar: [ChatRow], dismissed: Set<String>) -> [ChatRow] {
         var result = local
         for item in sidebar {
             // A title can be duplicated across accounts and surfaces, even if
             // each surface currently exposes only one matching row.
             if let verified = item.linkedID, let match = local.firstIndex(where: { $0.id.lowercased() == verified }) {
-                if item.phase.needsYou && result[match].phase.live && item.phase.rawValue < result[match].phase.rawValue { result[match].phase = item.phase }
+                let prior = result[match]
+                if item.phase == .thinking && prior.phase.finished && item.timestamp > prior.timestamp {
+                    // A new turn can reach the sidebar before local history. The
+                    // first observation stays fixed across polls, so a subsequent
+                    // completion wins even if the spinner is still cached.
+                    result[match] = ChatRow(source: .local, id: prior.id, title: prior.title,
+                        phase: .thinking, timestamp: item.timestamp, turn: item.turn)
+                } else if item.phase.needsYou && prior.phase.live && item.phase.rawValue < prior.phase.rawValue {
+                    result[match].phase = item.phase
+                }
             } else if !result.contains(where: { $0.source == item.source && $0.id == item.id }) {
                 result.append(item)
             }
@@ -348,7 +373,8 @@ final class LocalTurns {
             guard UUID(uuidString: id) != nil else { continue }
             let updated = sqlite3_column_double(statement, 2)
             let ended = sqlite3_column_double(statement, 5)
-            var phase = ChatPhase.local(status: text(3), completed: ended > 0, age: now-updated)
+            let started = sqlite3_column_double(statement, 4)
+            var phase = ChatPhase.local(status: text(3), completed: ended > 0, age: now-max(updated, started))
             // An explicit unanswered question can outlast the 30-minute
             // stale-work cutoff. It still expires with the turn or day.
             var ids = Set<String>()
@@ -367,7 +393,7 @@ final class LocalTurns {
                     requestsAvailable = false
                 } else if !ids.isEmpty && phase != .approval { phase = .input }
             }
-            let time = ended > 0 ? ended : sqlite3_column_double(statement, 4)
+            let time = ended > 0 ? ended : started
             guard phase != .unknown, phase.live || now-time <= 86400 else { continue }
             let name = titles ? ChatRow.cleanTitle(text(1)) : ""
             result.append(ChatRow(source: .local, id: id, title: name.isEmpty ? "Codex chat" : name,
@@ -511,7 +537,8 @@ final class ChatMonitor {
             last > 0 && Self.canReuseWindow(age:stamp-last, hidden:!visible, observing:windowSignals != nil,
                                             changed:dirty, manual:manual, pending:snapshot.needsAttention)
         }
-        let skipControls = controls && snapshot.controlsAvailable && quiet(lastControlsRead)
+        let skipControls = controls && snapshot.controlsAvailable && quiet(lastControlsRead) &&
+            !snapshot.rows.contains { $0.source == .window }
         let skipSidebar = enabled && snapshot.sidebar == .connected &&
             (quiet(lastSidebarRead) || (!dirty && !Self.needsSidebarScan(age:stamp-lastSidebarRead,
                 foreground:NSRunningApplication(processIdentifier:pid)?.isActive == true,
@@ -546,7 +573,7 @@ final class ChatMonitor {
                 if controls && !reuseControls { self.lastControlsRead = stamp }
                 var current = [String:ChatRow]()
                 for (index, row) in sidebar.rows.enumerated() {
-                    if let old = self.previousSidebar[row.id], old.phase == row.phase, old.title == row.title {
+                    if let old = self.previousSidebar[row.id], old.phase == row.phase, old.link == row.link, old.title == row.title {
                         current[row.id] = old
                     } else {
                         current[row.id] = ChatRow(source: .sidebar, id: row.id, title: row.title,
@@ -554,23 +581,11 @@ final class ChatMonitor {
                     }
                 }
                 self.previousSidebar = current
-                let rows = ChatSnapshot.merged(local: local ?? [], sidebar: Array(current.values), dismissed: self.dismissed)
-                let limited = requests && !questionCheck || controls && !sidebar.controlsAvailable ||
-                    enabled && sidebar.state != .connected || local == nil
-                var hints = sidebar.prompts
-                if limited && self.snapshot.needsAttention && !rows.contains(where: { $0.phase.needsYou }) &&
-                    (local == nil || (requests && !questionCheck) || (enabled && sidebar.state != .connected)) {
-                    // A failed read must not quietly resolve the last request.
-                    let prior = self.snapshot.rows.filter { $0.phase.needsYou }
-                    if prior.contains(where: { old in
-                        old.source == .local ? (local == nil || !questionCheck && rows.contains { $0.id == old.id && $0.phase.live })
-                            : (enabled && sidebar.state != .connected || controls && !sidebar.controlsAvailable)
-                    }) { hints.insert(.input) }
-                }
-                let visible = hints.isEmpty ? rows : ChatSnapshot.including(prompts: hints, in: rows)
-                self.publish(ChatSnapshot(rows: visible, localAvailable: local != nil,
-                    sidebar: enabled ? sidebar.state : .off, requestsAvailable: questionCheck,
-                    controlsAvailable: sidebar.controlsAvailable, limited: limited, privateTitles: hide))
+                var sample = sidebar
+                sample.rows = Array(current.values)
+                self.publish(ChatSnapshot.sampled(local: local, window: sample, dismissed: self.dismissed,
+                    sidebar: enabled, requests: requests, controls: controls,
+                    questionsAvailable: questionCheck, privateTitles: hide))
                 if self.refreshRequested { self.refresh() }
                 else { self.schedule(after: Date().timeIntervalSince1970-now) }
             }

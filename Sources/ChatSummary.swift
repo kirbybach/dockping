@@ -230,11 +230,6 @@ final class ChatSummary: DockWidgetView {
         if showIndicator {
             NSRect(x: cx-2, y: h-8, width: 4, height: 4).fillRound(.labelColor.withAlphaComponent(0.63), 2)
         }
-        if snapshot.limited {
-            let notice = CGRect(x: art.minX, y: art.minY, width: round(13*scale), height: round(13*scale))
-            notice.fillRound(.systemOrange, notice.width/2)
-            symbol("questionmark",size:8*scale,color:.white,in:notice)
-        }
         let limit = usage.flatMap { $0.active(at:Date()) ? $0 : nil }
         guard !compact else {
             if let limit { limit.drawBar(in:box,center:cx,width:h*0.45) }

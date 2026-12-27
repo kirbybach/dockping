@@ -57,6 +57,9 @@ func checkLocalTurns() throws {
         INSERT INTO thread_items VALUES ('\(id)','live','commandExecution',4,'{"status":"inProgress"}');
         INSERT INTO thread_items VALUES ('\(id)','live','agentMessage',5,'{"questions":[]}');
         """)
+    create("state_5.sqlite", "UPDATE threads SET updated_at=17000")
+    expect(.thinking, "Fresh turn ignored while thread timestamp lagged")
+    create("state_5.sqlite", "UPDATE threads SET updated_at=19999")
     expect(.thinking, "Async status, old question, empty list, or running command misclassified")
     create("thread_history_1.sqlite","""
         INSERT INTO thread_items VALUES ('\(id)','live','agentMessage',6,'{"delivery":"async","questions":[{}]}');

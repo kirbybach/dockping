@@ -55,13 +55,16 @@ enum SidebarLabels {
         case "needs input", "waiting for input", "needs your input", "waiting for your response",
              "waiting on user input", "waitingonuserinput", "needs your reply", "needs your attention",
              "waiting for you", "waiting for user input", "needs attention", "action required": return .input
-        case "thinking", "in progress", "working", "running", "generating", "responding",
+        case "thinking", "in progress", "inprogress", "generating reply", "working on a response", "working", "running", "generating", "responding",
              "generating response", "working on it", "chat in progress", "response in progress": return .thinking
         case "done", "completed", "finished", "reply ready", "response ready", "turn complete": return .done
         case "unread", "unread reply", "new response", "unread response": return .unread
         case "stopped", "interrupted", "cancelled", "canceled": return .interrupted
         case "failed", "response failed", "error": return .failed
-        default: return nil
+        default:
+            guard key.hasPrefix("thinking ") || key.hasPrefix("working ") else { return nil }
+            return key.range(of: #"^(thinking|working) (for )?([0-9]+m )?[0-9]+(s|m| seconds?| minutes?)$"#,
+                             options: .regularExpression) == nil ? nil : .thinking
         }
     }
 
@@ -193,7 +196,7 @@ struct ChatSidebar {
                 while i < remaining.count && i < 20 && count < 280 {
                     let child = remaining[i]
                     i += 1
-                    guard let part = node(child, inside: true) else { break }
+                    guard let part = node(child, inside: true) else { continue }
                     count += 1
                     guard ["AXStaticText","AXImage","AXGroup","AXLink","AXButton","AXProgressIndicator","AXCell"].contains(part.role) else { continue }
                     if part.role == "AXProgressIndicator" { running = true }

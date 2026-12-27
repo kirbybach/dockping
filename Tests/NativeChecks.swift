@@ -9,6 +9,7 @@ func runNativeChecks() {
     checkResizeSetup()
     checkUsageDuringDrag()
     checkHeadlineClick()
+    checkCoverageBadge()
     checkCompactWidths()
     checkSidebar()
     checkIconFlight()
@@ -106,6 +107,23 @@ private func checkUsageDuringDrag() {
     }
     panel.close()
     print("Dock resizing matched with and without usage at 91 sizes in both directions")
+}
+
+private func checkCoverageBadge() {
+    let view = ChatSummary(frame: .zero)
+    for width: CGFloat in [78, 300] {
+        let box = NSRect(x: 0, y: 0, width: width, height: 78)
+        func render(_ limited: Bool) -> Data {
+            view.snapshot = ChatSnapshot(rows: ChatSnapshot.including(prompts: [.input], in: []),
+                                         controlsAvailable: true, limited: limited)
+            let image = NSImage(size: box.size)
+            image.lockFocusFlipped(true)
+            view.drawSummary(box, 0, 0, previewLift: 0)
+            image.unlockFocus()
+            return image.tiffRepresentation!
+        }
+        require(render(false) == render(true), "Limited coverage drew another question mark")
+    }
 }
 
 private func checkHeadlineClick() {

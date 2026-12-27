@@ -64,6 +64,45 @@ resolved.phase = .done
 let oldRequest = SidebarLabels.parse(labels: [coding.title, "Needs approval"], url: coding.destination)!
 let resolvedSnapshot = ChatSnapshot(rows: ChatSnapshot.merged(local: [resolved], sidebar: [oldRequest], dismissed: []))
 require(resolvedSnapshot.attention == 0 && resolvedSnapshot.rows == [resolved], "Stale approval on a finished turn")
+// A cached completion may belong to an earlier turn in this same chat.
+func activitySample(_ local: [ChatRow]?, _ sidebar: [ChatRow] = [], _ hints: Set<ChatPhase> = [],
+                    state: SidebarState = .connected, controls: Bool = true) -> ChatSnapshot {
+    ChatSnapshot.sampled(local: local, window: .init(state: state, rows: sidebar, prompts: hints, controlsAvailable: true),
+        dismissed: [], sidebar: true, requests: true, controls: controls, questionsAvailable: local != nil, privateTitles: false)
+}
+func spinner(_ time: Double) -> ChatRow {
+    ChatRow(source: .sidebar, id: id, title: "New title", phase: .thinking,
+            timestamp: time, turn: "new", link: ChatLink(coding.destination))
+}
+for phase in [ChatPhase.done, .interrupted, .failed] {
+    let past = sampleRow(coding.title, phase, id)
+    let next = activitySample([past], [spinner(101)])
+    require(next.rows.count == 1 && next.thinking == 1 && next.direct?.destination == coding.destination,
+            "Earlier result hid a newer verified spinner")
+    require(activitySample([past], [spinner(99)]).rows == [past], "Cached spinner hid a completion")
+    require(activitySample([past], [spinner(100)]).rows == [past], "Ambiguous timestamps revived a result")
+    require(activitySample([past]).rows == [past], "Missing spinner persisted")
+}
+for phase in [ChatPhase.input, .approval] {
+    let pending = sampleRow(coding.title, phase, id)
+    require(activitySample([pending], [spinner(101)]).rows == [pending], "Spinner hid a request")
+    require(activitySample([pending], state: .unavailable).attention == 1, "Outage hid local request")
+    let shown = activitySample([], [], [phase], state: .unavailable)
+    require(shown.uncertain && shown.limited && shown.rows.count == 1, "Visible prompt lost during outage")
+    for _ in 0..<3 {
+        let cleared = activitySample([coding], state: .unavailable)
+        require(!cleared.needsAttention && cleared.limited && cleared.detail == "Thinking", "Stuck check reply")
+    }
+}
+require(!activitySample(nil, [], [], state: .noPermission).needsAttention, "Unavailable sources invented a prompt")
+require(activitySample([resolved], [], [.thinking]).direct == nil, "Unlinked activity opened an old thread")
+require(activitySample([resolved], [], [.thinking]).detail == "Thinking", "Visible generation missed")
+require(activitySample([coding], [], [.thinking]).rows == [coding], "Double-counted visible work")
+require(activitySample([], [], [.thinking], controls: false).rows.isEmpty, "Disabled controls still used")
+for marker in ["Working for 1m 8s", "Thinking 15s", "InProgress", "Generating reply…"] {
+    require(SidebarLabels.parse(labels: ["Test", marker])?.running == true, "Missed running label")
+}
+require(SidebarLabels.parse(labels: ["Thinking about work"]) == nil, "Ordinary title created activity")
 let sameName = sampleRow(coding.title,.thinking,"another")
 let ambiguous = ChatSnapshot.merged(local:[coding,sameName],sidebar:[anonymousApproval],dismissed:[])
 let single = ChatSnapshot(rows: [.init(source:.local, id:id, title:"Private", phase:.input, timestamp:100, turn:"1",working:true)], privateTitles:true)
@@ -76,6 +115,10 @@ require(ChatSnapshot.merged(local:latest,sidebar:[],dismissed:Set(recent.map(\.r
 
 let qControls = [PromptButton.Control(kind: .skip, frame: NSRect(x: 12,y: 16,width: 50,height: 22)),
                  PromptButton.Control(kind: .submit, frame: NSRect(x: 70,y: 16,width: 50,height: 22))]
+let stop = PromptButton.Control(kind: PromptButton("Stop generating")!, frame: qControls[1].frame)
+require(PromptButton.match([stop]) == .thinking && PromptButton("Stop recording") == nil &&
+    PromptButton("Stop") == nil, "Ambiguous control detected as active")
+require(PromptButton.match(qControls + [stop]) == .input, "Spinner masked a reply")
 require(PromptButton.match(qControls) == .input, "Missed reply buttons")
 require(PromptButton.match([qControls[1]]) == nil, "Ordinary composer flagged")
 require(PromptButton.match([qControls[0], .init(kind: .submit,frame: qControls[1].frame.offsetBy(dx: 0,dy: 100))]) == nil,
