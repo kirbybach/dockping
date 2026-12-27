@@ -33,48 +33,9 @@ struct ChatAttention {
     // A new question can replace the last one between samples without changing phase.
     private var presented = [Request]()
     private var focus: Request?
-    // A second request in the same sample should wait for a click.
-    private var lastRequests = [Request]()
-
-    // Kept only for the current session. Never retain titles or reorder the menu.
-    private var opened = [Request]()
-
-    mutating func didOpen(_ row: ChatRow) {
-        guard row.destination != nil else { return }
-        let visit = Request(row)
-        opened.removeAll { $0.id == visit.id }
-        opened.append(visit)
-    }
-
-    /// Unopened chats win in normal priority order. Once all have been
-    /// opened, rotate back to the least recently opened conversation.
-    mutating func presentation(_ snapshot: ChatSnapshot, requestsOnly: Bool = false) -> ChatSnapshot {
-        let linked = snapshot.rows.filter { $0.destination != nil }
-        let live = linked.filter { $0.request || $0.running }
-        let candidates = requestsOnly ? linked.filter(\.request) : (live.isEmpty ? linked : live)
-        let rows = Dictionary(linked.map { (Request($0).id, $0) }, uniquingKeysWith: { first, _ in first })
-        opened.removeAll { visit in
-            guard let row = rows[visit.id] else { return true }
-            // Opening an unread ChatGPT reply can immediately clear its unread flag.
-            if visit.phase == .unread && row.phase == .recent { return false }
-            let next = Request(row)
-            return !visit.sameConversation(next) || !next.calls.isSubset(of: visit.calls)
-        }
-        // Never substitute a guessed destination for an anonymous headline.
-        guard snapshot.direct != nil, candidates.count > 1 else { return snapshot }
-        let visited = Set(opened.map(\.id))
-        let pending = candidates.filter { !visited.contains(Request($0).id) }
-        let requests = pending.filter(\.request)
-        let fresh = requests.first { row in !lastRequests.contains { $0.covers(Request(row)) } }
-        let current = requests.first { row in focus?.sameConversation(Request(row)) == true }
-        let eligible = Set(candidates.map { Request($0).id })
-        let oldest = opened.first { eligible.contains($0.id) }.flatMap { rows[$0.id] }
-        guard let choice = fresh ?? current ?? pending.first ?? oldest,
-              choice != snapshot.rows.first else { return snapshot }
-        var result = snapshot
-        result.rows.removeAll { $0.identity == choice.identity }
-        result.rows.insert(choice, at: 0)
-        return result
+    /// Keep the widget in the same priority order as the chat list.
+    func presentation(_ snapshot: ChatSnapshot, requestsOnly: Bool = false) -> ChatSnapshot {
+        snapshot
     }
 
     private var reveal = Slide()
@@ -93,7 +54,6 @@ struct ChatAttention {
             hidden.phase = .input
             live.append(Request(hidden))
         }
-        lastRequests = live
         presented.removeAll { old in
             // A degraded sidebar must not retain stale IDs from healthy local turns.
             if snapshot.limited && (old.turn == nil || !snapshot.localAvailable) { return false }
