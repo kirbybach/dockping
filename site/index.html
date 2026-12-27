@@ -34,8 +34,8 @@ nav a,.caption button,.chatlink{gap:7px}
 nav a:hover,.chatlink:hover,footer a:hover{text-decoration:underline;text-underline-offset:4px}
 .desktop{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .hero{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px 14px;position:relative;z-index:1}
-h1{font-size:clamp(52px,7.1vw,94px);font-weight:625;letter-spacing:-.045em;word-spacing:.028em;line-height:1.012;text-wrap:balance}
-h1 em{position:relative;display:inline-block;white-space:nowrap;font:italic 1.09em/.88 Georgia,"Times New Roman",serif;letter-spacing:-.058em;margin-left:.014em}
+h1,.outro{font-size:clamp(52px,7.1vw,94px);font-weight:625;letter-spacing:-.045em;word-spacing:.028em;line-height:1.012;text-wrap:balance}
+h1 em,.outro em{position:relative;display:inline-block;white-space:nowrap;font:italic 1.09em/.88 Georgia,"Times New Roman",serif;letter-spacing:-.058em;margin-left:.014em}
 /* The real phrase stays in the layout and accessibility tree throughout. */
 
 .type-ink{display:none}
@@ -232,7 +232,7 @@ footer{border-top:1px solid #d8deda;font-size:13px;line-height:1.5;color:var(--s
 @media(max-width:690px){.tile.extra,.separator{display:none}.stage{--unit:13vw}}
 @media(max-width:590px){
 header{padding:19px 20px}.brand{font-size:19px;gap:8px}.brand img{width:33px;height:33px}nav{gap:17px;font-size:13px}
-h1{font-size:clamp(38px,11vw,60px);line-height:1.04}.lede{font-size:17px;max-width:390px;margin:19px auto 23px;padding:0 7px}
+h1,.outro{font-size:clamp(38px,11vw,60px);line-height:1.04}.lede{font-size:17px;max-width:390px;margin:19px auto 23px;padding:0 7px}
 .cta{font-size:15px;padding:14px 20px}.requirements{font-size:12px}.actions{gap:12px}#watch{font-size:15px;padding-inline:0}
 .stage{--unit:min(79px,15vw)}.tile.small{display:none}
 
@@ -242,7 +242,7 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 @media(max-width:465px){.tile.tiny{display:none}.stage{--unit:17.25vw}}
 @media(max-width:380px){.actions{gap:9px}.cta{padding-inline:11px;gap:5px}#watch{gap:5px}.cta,#watch{font-size:14px}}
 @media(max-height:730px){
-  h1{font-size:min(clamp(38px,10.9vw,84px),max(48px,10.7svh))}
+  h1,.outro{font-size:min(clamp(38px,10.9vw,84px),max(48px,10.7svh))}
   .lede{margin-block:15px 20px;font-size:17px;max-width:480px}
   header{padding-block:14px}
   #preview{--sky:28svh}
@@ -267,6 +267,18 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 .active.playing #skip{display:block;font-weight:550}
 #start:hover,#skip:hover{text-decoration:underline;text-underline-offset:4px}
 .intro{max-width:100%}
+.outro,.active.complete .intro h1,.active.complete .lede{display:none}
+.active.complete .outro{display:block;margin:0 0 clamp(24px,4svh,40px);font-size:min(6.85vw,10.8svh,92px)}
+.progress{height:3px;border-radius:4px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(130px,15vw,196px);background:#153e421c;opacity:0;transition:opacity .18s;overflow:hidden;pointer-events:none}
+.progress i{display:block;background:#276865;transform-origin:left;width:100%;height:100%;border-radius:inherit}
+.active.playing .progress{opacity:1}
+.stage,#land,.sky{transform-origin:74% 100%}
+@media(max-width:870px){.progress{top:calc(100% - 7px);height:2px;width:120px}}
+@media(max-width:690px){.active.complete .outro{font-size:min(10.4vw,9.6svh,61px)}}
+@media(hover:hover) and (pointer:fine){
+  .story.scrubbing .desktop,.story.scrubbing .desktop *{cursor:none}
+}
+
 .scenes{position:absolute;inset:0 14px clamp(18px,4svh,44px);grid-template-columns:minmax(0,1fr);place-items:center;pointer-events:none}
 .active .scenes{display:grid}
 .pane{grid-area:1/1;width:min(100%,732px);opacity:0;visibility:hidden;background:white;color:#202123;border-radius:19px;text-align:left;letter-spacing:-.018em;overflow:hidden;box-shadow:0 24px 60px #0a243333,0 4px 14px #0a243315,0 0 0 1px #18252d20}
@@ -322,6 +334,7 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
+<script defer referrerpolicy="no-referrer" src="/kit-analytics/tracker.js"></script>
 </head>
 <body>
 <noscript><style>#watch,.caption{display:none}#preview{padding-bottom:32px}.widget{pointer-events:none}</style></noscript>
@@ -330,11 +343,13 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <header>
 <a class="brand" href="./" aria-label="DockPing home"><img class="mark" width="38" height="38" src="/mark.svg" alt="">DockPing</a>
 <nav aria-label="Main"><button id="skip" type="button">Skip demo ↓</button><a href="#faq">FAQ</a><a href="https://github.com/kirbybach/dockping">GitHub <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav>
+<div class="progress" aria-hidden="true"><i></i></div>
 </header>
 <div class="hero">
 <div class="intro">
 <h1>Know when your<br>agents <em><span class="phrase">need you.</span><span class="type-ink" aria-hidden="true"></span></em></h1>
 <p class="lede">See which Codex chats need a reply or approval, right beside your Mac Dock. Click the alert to jump back in.</p>
+<h2 class="outro">Get back to what<br><em>you were doing.</em></h2>
 <div class="actions"><a class="cta" href="/DockPing-0.1.5-arm64.dmg" download aria-describedby="requirements">
 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M10 2v10m-4-4 4 4 4-4M3 13v3q0 1 1 1h12q1 0 1-1v-3"/></svg>Download for Mac</a>
 <button id="start" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v10m-4-4 4 4 4-4"/></svg>Scroll for demo</button>
@@ -514,6 +529,9 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <details><summary>What happens when an agent needs me?</summary><p>DockPing puts waiting chats first. Click the widget to jump to the conversation, or Option-click to see the list. If DockPing can’t verify a link, it opens the desktop app instead. You always review and respond there.</p></details>
 <details><summary>Does it need Accessibility access?</summary><p>Basic status checks work without it. For precise placement, turn on <strong>Follow live Dock resizing</strong> in Settings → Widget and allow Accessibility access. You can adjust the gap and width there too. Optional checks use Accessibility to look for visible prompts and sidebar status labels. You can turn access off in System Settings. Some requests may be missed, so keep the app’s own notifications on.</p></details>
 <details><summary>What does it read?</summary><p>DockPing checks local Codex activity records in read-only mode. Chat titles are hidden by default. Optional question detection checks for unanswered requests. If you turn on the usage ring, the signed-in Codex client fetches your account limits and usage. You can keep that off and still get alerts.</p></details>
+<details id="analytics"><summary>What does this site track?</summary>
+<p>To see how people use this website, we count demo starts, completions, skips, video finishes and download clicks, including clicks after the demo. A click doesn’t tell us whether you installed DockPing.</p>
+<p>The site uses a daily random browser ID, a tab session ID and a flag for prior visits. It records broad traffic source, device type and time the page is visible. Records expire after 90 days. We don’t collect your chat content or store full URLs. Enable Do Not Track or Global Privacy Control to opt out. This tracking runs only on the website.</p></details>
 <details><summary>How do I remove it?</summary><p>Turn off launch at login, quit DockPing from the menu bar, move DockPing.app to the Trash and remove any Accessibility permission you granted in System Settings. Your conversations stay in the desktop app.</p></details>
 </section>
 </main>
@@ -529,6 +547,23 @@ find('a[href="#install"]').addEventListener("click", () => find("#install").open
 window.addEventListener("hashchange",revealHelp);
 revealHelp();
 const film = find("#film"), movie = find("#film video");
+// Only send named site actions. A blocked tracker must never interrupt a download.
+let demoFinished = false;
+function record(event) {
+  if (location.origin !== "https://dockping.kirbybach.me" || document.hidden ||
+      navigator.globalPrivacyControl || navigator.doNotTrack === "1" || window.doNotTrack === "1") return;
+  try { window.kirbyAnalytics?.track(event); } catch {}
+}
+function finishDemo() {
+  if (demoFinished || document.hidden) return;
+  demoFinished = true;
+  record("demo_completed");
+}
+movie.addEventListener("playing", () => record("demo_started"));
+movie.addEventListener("ended", () => {
+  record("video_completed");
+  finishDemo();
+});
 find("#watch").onclick = () => {
   film.showModal();
   movie.play().catch(() => {}); // Native controls remain available if playback is blocked.
@@ -545,6 +580,10 @@ film.onclick = event => {
 };
 const setup = find("#setup");
 find(".cta").addEventListener("click", event => {
+  if (!event.defaultPrevented) {
+    record("download_clicked");
+    if (demoFinished) record("download_after_demo");
+  }
   if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) setup.showModal?.();
 });
 find("#setup button").onclick = () => setup.close();
@@ -727,6 +766,27 @@ function setupStory() {
   const approval = chat.querySelector(".response"), testing = find(".testing"), passed = find(".passed");
   const start = find("#start"), skip = find("#skip");
   const line = "Write the release notes";
+  const stage = find(".stage"), sky = find(".sky"), landscape = find("#land");
+  const progress = find(".progress i");
+  let origin, maxZoom, step = 0, startedAt;
+  // Require the visible stages in order. Jumping to the FAQ or skipping
+  // directly to the end must not count as watching the demo.
+  function observeDemo(p) {
+    if (demoFinished || document.hidden) return;
+    if (p === 0) step = 0;
+    if (step === 0 && p >= 16 && p < 34) {
+      startedAt = performance.now();
+      step = 1;
+      record("demo_started");
+    }
+    if (step === 1 && p >= 37 && p < 52) step = 2;
+    if (step === 2 && p >= 57 && p < 71) step = 3;
+    if (step === 3 && p >= 80 && p < 90 && performance.now()-startedAt >= 1000) finishDemo();
+  }
+  // Yield to the visitor immediately on real pointer or keyboard input.
+  const revealCursor = () => story.classList.remove("scrubbing");
+  for (const name of ["pointermove", "pointerdown", "keydown", "blur"])
+    window.addEventListener(name, revealCursor, {passive:true});
   find(".bubble").textContent = samples[0][0];
   rows.forEach((row, i) => {
     const label = document.createElement("div");
@@ -769,6 +829,9 @@ function setupStory() {
     }
     story.classList.toggle("playing", p > 5 && p < 96);
     story.classList.toggle("complete", p >= 90);
+    progress.style.transform = "scaleX("+clamp((p-5)/91)+")";
+    story.classList.toggle("scrubbing", !force && p > 39 && p < 74);
+    if (!force) observeDemo(p);
     const fade = between(0,10) - between(90,100);
     intro.inert = fade > .65;
     show(intro, 1-fade, 'translateY('+(-38*fade)+'px) scale('+(1-.035*fade)+')');
@@ -776,6 +839,11 @@ function setupStory() {
     // Notes comes forward. The widget slides away until a request arrives.
     const enter = between(7,17), open = between(50,58), exit = between(87,94);
     show(notes, enter*(1-open), 'translateY('+(34*(1-enter)-10*open)+'px) scale('+(.92+.08*enter-.05*open)+')');
+    // Zoom the shelf and the mountains around the same focal point.
+    const push = between(31,43) - between(50,58);
+    const zoom = maxZoom*push;
+    stage.style.transform = push ? "scale("+(1+zoom)+")" : "";
+    sky.style.transform = landscape.style.transform = push ? "scale("+(1+.11*push)+")" : "";
     const letters = Math.round(line.length*clamp((p-16)/17));
     if (letters !== count) {
       count = letters;
@@ -802,8 +870,10 @@ function setupStory() {
     run.style.transform = 'scale('+(1-.08*arc(68,72))+')';
 
     const toPing = between(40,49), toRun = between(57,68);
-    const x = from.x + (ping.x-from.x)*toPing + (approve.x-ping.x)*toRun;
-    const y = from.y + (ping.y-from.y)*toPing + (approve.y-ping.y)*toRun - 22*arc(40,49);
+    const targetX = ping.x + (ping.x-origin.x)*zoom;
+    const targetY = ping.y + (ping.y-origin.y)*zoom;
+    const x = from.x + (targetX-from.x)*toPing + (approve.x-targetX)*toRun;
+    const y = from.y + (targetY-from.y)*toPing + (approve.y-targetY)*toRun - 22*arc(40,49);
     const click = Math.min(Math.abs(p-50), Math.abs(p-70));
     cursor.style.setProperty("--pulse", 1-clamp(click/2));
     cursor.style.setProperty("--radius", .45+clamp(click/2));
@@ -827,12 +897,18 @@ function setupStory() {
       from = point(notes,.64,.77);
       ping = point(widget,.20,.60);
       approve = point(run,.80,.72);
-      shift = (find(".stage").offsetWidth - dock.offsetWidth)/2;
+      origin = point(stage,.74,1);
+      // Leave room for the leftmost icon and the bouncing ChatGPT badge.
+      const space = (desktop.offsetWidth-stage.offsetWidth)/2-6;
+      maxZoom = Math.max(0, Math.min(.21, space / (.74*stage.offsetWidth || 1)));
+      shift = (stage.offsetWidth - dock.offsetWidth)/2;
     }
     if (distance || last > 0) paint(true);
   }
   start.onclick = () => window.scrollTo({top:distance*.22,behavior:"smooth"});
   skip.onclick = () => {
+    step = 0;
+    if (!demoFinished) record("demo_skipped");
     window.scrollTo({top:distance,behavior:"instant"});
     paint();
     find(".cta").focus({preventScroll:true});
