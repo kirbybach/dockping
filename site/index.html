@@ -106,20 +106,19 @@ h1 em,.outro em{position:relative;display:inline-block;white-space:nowrap;font:i
 .clouds{animation:drift 119s linear infinite}
 .clouds.near{animation-duration:72s}
 @keyframes drift{from{transform:translateX(-1460px)}to{transform:translateX(0)}}
-/* Keep the swifts in screen proportions even when the mountains stretch. */
+/* Swifts keep their natural proportions as the landscape stretches. */
 .sky{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;color:#223f50}
-.passage{position:absolute;inset:0 -170px;animation:cross 30s linear -8.5s infinite}
-.swifts{--clearance:0px;position:absolute;width:clamp(100px,10.2vw,154px);height:100%;animation:valley 30s ease-in-out -8.5s infinite}
-.swift{position:absolute;top:0;fill:currentColor;overflow:visible;animation:glide var(--glide) ease-in-out var(--phase) infinite}
-.swift:nth-child(1){width:26%;left:72%;margin-top:4%;--cycle:4.8s;--phase:-1.2s;--glide:7s;--bank:-7deg}
-.swift:nth-child(2){width:21%;left:33%;margin-top:18%;--cycle:4.1s;--phase:-2.5s;--glide:5.9s;--bank:4deg;opacity:.84}
-.swift:nth-child(3){width:16%;left:0;margin-top:1%;--cycle:4.5s;--phase:-.4s;--glide:8.2s;--bank:-3deg;opacity:.68}
-.swift .wing{transform-origin:22px 15px;animation:wing var(--cycle) ease-in-out var(--phase) infinite}
-.swift .far-wing{opacity:.82;animation-name:far-wing}
-@keyframes glide{
-  0%,100%{transform:translate(0,0) rotate(var(--bank))}
-  38%{transform:translate(4px,-6px) rotate(calc(var(--bank) - 6deg))}
-  76%{transform:translate(-2px,3px) rotate(calc(var(--bank) + 7deg))}
+.passage{position:absolute;inset:0 -170px;animation:cross 28s linear -8s infinite}
+.swifts{--clearance:0px;position:absolute;width:clamp(112px,12vw,176px);height:100%;animation:valley 28s ease-in-out -8s infinite}
+.swift{position:absolute;top:0;fill:currentColor;overflow:visible;animation:bird-course var(--course) ease-in-out var(--offset) infinite}
+.swift:nth-child(1){width:32%;left:68%;margin-top:2%;--course:6.7s;--offset:-1.4s}
+.swift:nth-child(2){width:26%;left:28%;margin-top:15%;--course:5.3s;--offset:-3.1s;opacity:.8}
+.swift:nth-child(3){width:21%;left:-4%;margin-top:0%;--course:7.9s;--offset:-.5s;opacity:.65}
+.swift .far-wing{fill:#385767}
+@keyframes bird-course{
+  0%,100%{transform:translate(0,0) rotate(-4deg)}
+  32%{transform:translate(5px,-8px) rotate(-10deg)}
+  66%{transform:translate(-3px,5px) rotate(6deg)}
 }
 @keyframes cross{from{transform:translateX(0)}to{transform:translateX(100%)}}
 @keyframes valley{
@@ -129,19 +128,6 @@ h1 em,.outro em{position:relative;display:inline-block;white-space:nowrap;font:i
   56%{transform:translateY(max(var(--clearance),42%))}
   80%{transform:translateY(max(var(--clearance),23%))}
 }
-/* Paired strokes, followed by a long bank and glide. */
-@keyframes wing{
-  0%,28%,100%{transform:rotate(-5deg)}
-  5%,16%{transform:rotate(15deg) scaleY(1.1)}
-  10%,21%{transform:rotate(-32deg) scaleY(.65)}
-  61%{transform:rotate(3deg)}
-}
-@keyframes far-wing{
-  0%,28%,100%{transform:rotate(4deg)}
-  5%,16%{transform:rotate(-9deg) scaleY(1.08)}
-  10%,21%{transform:rotate(25deg) scaleY(.5)}
-  61%{transform:rotate(-2deg)}
-}
 @media(min-width:1025px) and (min-height:731px){
   .swifts{--clearance:clamp(0px,calc(295px - 17svh),172px)}
 }
@@ -150,13 +136,13 @@ h1 em,.outro em{position:relative;display:inline-block;white-space:nowrap;font:i
 }
 @media(max-width:1024px){.swifts{--clearance:min(144px,calc(var(--sky) - 60px))}}
 @media(max-width:880px){
-  .passage,.swifts{animation-duration:22s;animation-delay:-6.3s}
+  .passage,.swifts{animation-duration:21s;animation-delay:-6s}
   .clouds{animation-duration:82s}.clouds.near{animation-duration:50s}
 }
 @media(max-width:590px){
   .passage{inset:0 -110px}
   .swifts{--clearance:100px;margin-top:18px}
-  .passage,.swifts{animation-duration:17s;animation-delay:-5s}
+  .passage,.swifts{animation-duration:16s;animation-delay:-4.6s}
 }
 @media(prefers-reduced-motion:reduce){
   .passage{inset:0}.swifts{left:19%;transform:translateY(max(30%,var(--clearance)))}
@@ -473,20 +459,26 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <rect width="1460" height="480" filter="url(#grain)" opacity=".13" style="mix-blend-mode:soft-light"/>
 </svg>
 <div class="sky" aria-hidden="true"><div class="passage"><div class="swifts">
-<svg class="swift" viewBox="0 0 44 30">
-<path class="wing far-wing" d="M21 15C26 6 33 3 44 3Q33 6 29 13L24 17Z"/>
-<path class="wing" d="M23 14C18 7 10 6 0 8Q9 9 14 14L20 18Z"/>
-<path d="M8 23L19 15Q22 13 25 13Q28 10 30 12L33 12L30 13.5Q27 18 22 18.5L12 26L16 20Z"/>
+<svg class="swift" viewBox="-34 -34 68 68">
+<g class="flight-pose">
+<path class="far-wing" d="M1 -2Q-4 -9 2 -13Q9 -16 17 -18Q9 -11 5 -5L-4 2Z"/>
+<path class="bird-body" d="M-16 -1L-9 -4Q-2 -6 4 -4Q7 -6 10 -5Q12 -4 13 -2L16 -.7L13 0Q10 4 2 4L-10 4L-17 7L-12 1Z"/>
+<path class="near-wing" d="M2 -2Q-8 -3 -15 3Q-22 9 -27 20Q-19 14 -12 11Q-8 9 -5 4L3 2Z"/>
+</g>
 </svg>
-<svg class="swift" viewBox="0 0 44 30">
-<path class="wing far-wing" d="M21 15C26 6 33 3 44 3Q33 6 29 13L24 17Z"/>
-<path class="wing" d="M23 14C18 7 10 6 0 8Q9 9 14 14L20 18Z"/>
-<path d="M8 23L19 15Q22 13 25 13Q28 10 30 12L33 12L30 13.5Q27 18 22 18.5L12 26L16 20Z"/>
+<svg class="swift" viewBox="-34 -34 68 68">
+<g class="flight-pose">
+<path class="far-wing" d="M1 -2Q-4 -9 2 -13Q9 -16 17 -18Q9 -11 5 -5L-4 2Z"/>
+<path class="bird-body" d="M-16 -1L-9 -4Q-2 -6 4 -4Q7 -6 10 -5Q12 -4 13 -2L16 -.7L13 0Q10 4 2 4L-10 4L-17 7L-12 1Z"/>
+<path class="near-wing" d="M2 -2Q-8 -3 -15 3Q-22 9 -27 20Q-19 14 -12 11Q-8 9 -5 4L3 2Z"/>
+</g>
 </svg>
-<svg class="swift" viewBox="0 0 44 30">
-<path class="wing far-wing" d="M21 15C26 6 33 3 44 3Q33 6 29 13L24 17Z"/>
-<path class="wing" d="M23 14C18 7 10 6 0 8Q9 9 14 14L20 18Z"/>
-<path d="M8 23L19 15Q22 13 25 13Q28 10 30 12L33 12L30 13.5Q27 18 22 18.5L12 26L16 20Z"/>
+<svg class="swift" viewBox="-34 -34 68 68">
+<g class="flight-pose">
+<path class="far-wing" d="M1 -2Q-4 -9 2 -13Q9 -16 17 -18Q9 -11 5 -5L-4 2Z"/>
+<path class="bird-body" d="M-16 -1L-9 -4Q-2 -6 4 -4Q7 -6 10 -5Q12 -4 13 -2L16 -.7L13 0Q10 4 2 4L-10 4L-17 7L-12 1Z"/>
+<path class="near-wing" d="M2 -2Q-8 -3 -15 3Q-22 9 -27 20Q-19 14 -12 11Q-8 9 -5 4L3 2Z"/>
+</g>
 </svg>
 </div></div></div>
 <div class="stage">
@@ -1040,6 +1032,95 @@ function drawLandscape() {
   }
 }
 if (typeof find("#ridge1").getTotalLength === "function") drawLandscape();
+
+/* Project each two-joint wing from a small 3D skeleton, rather than spinning
+   a flat wing cutout. The outer primaries flex and lag behind the shoulder. */
+function animateSwifts() {
+  const birds = Array.from(document.querySelectorAll(".swift"), (node, i) => ({
+    pose: node.querySelector(".flight-pose"),
+    near: node.querySelector(".near-wing"),
+    far: node.querySelector(".far-wing"),
+    rate: [3.25, 3.65, 3.4][i],
+    phase: [0.55, 1.7, 2.35][i],
+    period: [3.7, 3.1, 4.05][i]
+  }));
+  const sky = document.querySelector(".sky");
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const tau = 2 * Math.PI;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b,x));
+  const ease = x => x*x*(3-2*x);
+  const pt = ([x,y,z], side, yaw, roll) => {
+    y *= side;
+    // Roll the entire bird, then view it from slightly below and behind.
+    const yy = y*Math.cos(roll)-z*Math.sin(roll);
+    const zz = y*Math.sin(roll)+z*Math.cos(roll);
+    return (x*Math.cos(yaw)-yy*Math.sin(yaw)).toFixed(2)+" "+
+           (yy*.32-zz*.95-x*.085).toFixed(2);
+  };
+  function wing(side, angle, wristAngle, yaw, roll){
+    const inner = (x, span, offset=0) => [x,span*Math.cos(angle)-offset*Math.sin(angle),span*Math.sin(angle)+offset*Math.cos(angle)];
+    const elbow = inner(-3.5,10.5);
+    const outer = (x, span, offset=0) => [
+      x, elbow[1]+span*Math.cos(wristAngle)-offset*Math.sin(wristAngle),
+      elbow[2]+span*Math.sin(wristAngle)+offset*Math.cos(wristAngle)
+    ];
+    const p = v => pt(v,side,yaw,roll);
+    // Broad shoulders, swept wrists, pointed primaries and a concave trailing edge.
+    return "M"+p([3,1,0])+
+      "C"+p(inner(3,4))+" "+p(inner(1,8))+" "+p(elbow)+
+      "C"+p(outer(-4.5,6))+" "+p(outer(-8,13))+" "+p(outer(-15,20))+
+      "Q"+p(outer(-11,12.5))+" "+p(outer(-11.5,7))+
+      "Q"+p(outer(-10,2))+" "+p(inner(-10,9))+
+      "Q"+p(inner(-7,4))+" "+p([-7,1,0])+"Z";
+  }
+  function draw(time, still=false){
+    for(const b of birds){
+      const t=time+b.phase;
+      const cycle=t%b.period;
+      // Long active bursts with a brief, soft transition into a glide.
+      const envelope=still?0: ease(clamp(cycle/.22,0,1))*ease(clamp((b.period-.44-cycle)/.22,0,1));
+      const w=t*b.rate*tau;
+      const stroke=Math.sin(w)+.12*Math.sin(2*w-.6);
+      const angle=.12+envelope*(.94*stroke-.12);
+      // The wrist follows the shoulder, folding on the upstroke and extending
+      // into the power stroke; the two wings stay attached to the body.
+      const wrist=.08+envelope*(.83*Math.sin(w-.55)-.18+.26*Math.cos(w));
+      const yaw=.53+.11*Math.sin(t*.94);
+      const roll=.15*Math.sin(t*1.05);
+      b.far.setAttribute("d",wing(-1,angle,wrist,yaw,roll));
+      b.near.setAttribute("d",wing(1,angle,wrist,yaw,roll));
+      const lift=envelope*.95*Math.cos(w-.5);
+      const pitch=-2+3*Math.sin(t*1.4)+envelope*2.5*Math.sin(w-.45);
+      b.pose.setAttribute("transform","translate(0 "+lift.toFixed(2)+") rotate("+pitch.toFixed(2)+")");
+    }
+  }
+  let frame=0, visible=true;
+  const start=performance.now();
+  function tick(now){
+    frame=0;
+    draw((now-start)/1000);
+    if(visible&&!document.hidden&&!motion.matches)frame=requestAnimationFrame(tick);
+  }
+  function sync(){
+    if(frame)cancelAnimationFrame(frame);
+    frame=0;
+    if(motion.matches)draw(0,true);
+    else if(visible&&!document.hidden)frame=requestAnimationFrame(tick);
+  }
+  if("IntersectionObserver" in window){
+    const observer=new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      sync();
+    });
+    observer.observe(sky);
+  }
+  document.addEventListener("visibilitychange",sync);
+  motion.addEventListener?.("change",sync);
+  draw(0,motion.matches);
+  sync();
+}
+animateSwifts();
+
 </script>
 </body>
 </html>
