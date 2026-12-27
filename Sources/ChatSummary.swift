@@ -252,7 +252,9 @@ final class ChatSummary: DockWidgetView {
         }
         let x = round(art.maxX + 8*scale)
         let dot = round(8*scale)
-        let indent: CGFloat = phase == nil ? 0 : phase == .thinking ? round(22*scale) : dot*2 + round(4*scale)
+        // The app badge already shows the approval hand. Give its space to the label.
+        let inlinePhase = phase == .approval ? nil : phase
+        let indent: CGFloat = inlinePhase == nil ? 0 : inlinePhase == .thinking ? round(22*scale) : dot*2 + round(4*scale)
         let end = box.maxX - round(12*scale)
         let fit = Self.fit(snapshot, space: end-x-indent, scale: scale)
         let wide = limit == nil && fit.chevron && box.width > h + 125*scale
@@ -281,8 +283,7 @@ final class ChatSummary: DockWidgetView {
             let title = CGRect(x: x, y: box.midY - round(20*scale), width: titleRight-x, height: round(21*scale))
             label(snapshot.headline, in: title, size: max(11.5, 14*scale), weight: .semibold, color: primary)
         }
-        var textX = x
-        if let phase {
+        if let phase = inlinePhase {
             if phase == .thinking {
                 // Bitmap previews have no Core Animation render server.
                 if previewLift != nil {
@@ -292,13 +293,12 @@ final class ChatSummary: DockWidgetView {
                         dot.fillRound(.labelColor.withAlphaComponent(0.50+CGFloat(i)*0.2),size/2)
                     }
                 }
-                textX += round(22*scale)
             } else {
                 let target = NSRect(x: x, y: baseline-dot, width: dot*2, height: dot*2)
                 symbol(phase.icon, size: round(12*scale), color: phase.color, in: target)
-                textX += dot*2 + round(4*scale)
             }
         }
+        let textX = x + indent
         let status = CGRect(x: textX, y: baseline-round(10*scale), width: max(1,right-textX), height: round(20*scale))
         let detail = fit.text
         label(detail, in: status,

@@ -78,7 +78,7 @@ h1 em,.outro em{position:relative;display:inline-block;white-space:nowrap;font:i
 .tip:after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#253338ef}
 .tile.focus .tip{opacity:1;transform:translate(-50%,0)}
 .widget{height:100%;aspect-ratio:268/78;display:block;flex:none;transition:background-color .16s,transform .16s}
-.widget:before,.agent{content:"";position:absolute;inset:0;pointer-events:none;background:url('widget.webp?v=3') 0 25% / 100% 500% no-repeat}
+.widget:before,.agent{content:"";position:absolute;inset:0;pointer-events:none;background:url('widget.webp?v=4') 0 25% / 100% 500% no-repeat}
 .agent{background-position:0 0}
 .widget:not([data-state=pending]) .agent{background-position:0 50%}
 .widget[data-state=running]:before{background-position:0 75%}
@@ -518,7 +518,7 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 <dialog id="film" aria-labelledby="film-title" aria-describedby="film-description">
 <div class="film-bar"><h2 id="film-title">DockPing in action · 10s</h2><button type="button" aria-label="Close video">×</button></div>
 <p id="film-description" hidden>Simulated desktop with the DockPing widget in requests-only mode. While someone types in Notes, the ChatGPT icon bounces beside the Dock. Clicking it opens the waiting Codex chat. They approve the visual tests, the alert clears, and both tests pass.</p>
-<video controls playsinline preload="none" width="1280" height="720" aria-label="DockPing approval demo" aria-describedby="film-description" src="/dockping-in-action.mp4"></video>
+<video controls playsinline preload="none" width="1280" height="720" aria-label="DockPing approval demo" aria-describedby="film-description" src="/dockping-in-action.mp4?v=2"></video>
 </dialog>
 <section id="faq" class="faq" aria-labelledby="q">
 <h2 id="q">Getting started</h2>
