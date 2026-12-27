@@ -240,7 +240,7 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
       }
       let title = row.title.count > 42 ? String(row.title.prefix(41)) + "…" : row.title
       var subtitle = row.status + " · " + row.source.rawValue
-      if row.source == .local {
+      if row.source == .local || row.source == .catalog {
         let format = RelativeDateTimeFormatter()
         format.unitsStyle = .short
         subtitle +=
@@ -304,6 +304,9 @@ final class PingController: NSObject, NSApplicationDelegate, NSMenuDelegate {
       diagnostics.addItem(
         .sectionHeader(
           title: snapshot.localAvailable ? "Local Codex connected" : "Local Codex unavailable"))
+      diagnostics.addItem(
+        .sectionHeader(
+          title: snapshot.catalogAvailable ? "ChatGPT catalog connected" : "ChatGPT catalog unavailable"))
       if options.questions {
         diagnostics.addItem(
           .sectionHeader(

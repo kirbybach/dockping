@@ -164,7 +164,7 @@ struct Preferences: View {
         VStack(alignment: .leading, spacing: 6) {
           Toggle("Hide chat titles", isOn: $model.settings.hideTitles)
           Toggle("Check visible prompt buttons", isOn: $model.settings.controls)
-          Text("When you start, DockPing reads local Codex activity. With Accessibility access, it can also spot approval, reply and stop-generating buttons in ChatGPT.")
+          Text("DockPing reads local ChatGPT and Codex activity. With Accessibility access, it can also spot approval, reply and stop-generating buttons in ChatGPT.")
             .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }.frame(maxWidth: .infinity, alignment: .leading)
         HStack {
@@ -232,7 +232,7 @@ struct Preferences: View {
               Toggle("Hide chat titles", isOn: $model.settings.hideTitles)
               Toggle("Detect structured questions", isOn: $model.settings.questions)
               Text(
-                "Local activity uses read-only metadata in ~/.codex. Question matching checks for unanswered IDs. Activity from other accounts in this Mac profile can appear."
+                "ChatGPT and Codex activity uses read-only metadata in ~/.codex. Question matching checks for unanswered IDs. Activity from other accounts in this Mac profile can appear."
               ).font(.callout).foregroundStyle(.secondary)
             }
             Section("Optional Accessibility checks") {

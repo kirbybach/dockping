@@ -44,11 +44,11 @@ In 0.1.4 and later, choose **Check for Updates** from the bird menu or enable **
 - **Option-click** for the list. Requests come first. The menu bar counts identified requests even when the Dock hides. A single orange question mark indicates an unconfirmed request. If a source goes offline, the menu shows the loss of coverage and the widget clears any request it can no longer detect.
 - **Right-click** for settings. Pick a side, turn on requests-only mode or disable the bounce. Only new requests bounce while visible. Reduce Motion disables the bounce. A side Dock or a crowded screen can leave only the menu bar available.
 - **Next Request** cycles through waiting conversations. The optional shortcut is Control + Option + Command + Return. If it is taken, use the menu.
-- **Activity Sources** shows what is available. Use Pause Monitoring to stop reading. Clear finished only dismisses results for this session.
+- **Activity Sources** shows separate connection checks for the ChatGPT catalog and local Codex. **Recent** means the chat was updated without an explicit running or completion signal. The desktop app can delay or omit updates. Use Pause Monitoring to stop reading. Clear finished only dismisses results for this session.
 
 ## Privacy and limits
 
-The onboarding preview uses fictional data. Once enabled, the reader checks recent activity while the desktop app is running. It reads local Codex metadata from the default Mac profile’s state and history databases in read-only mode. It uses turn status, identifiers and times. Starting with 0.1.7, new installs show chat titles by default. Select **Hide chat titles** before starting or under **Settings → Activity & privacy** to keep names hidden. Upgrades keep your saved choice. This profile can include conversations from other signed-in accounts. Titles and snapshots stay in memory. DockPing persists preferences, has no telemetry and never sends chats to a DockPing server.
+The onboarding preview uses fictional data. Once enabled, the reader checks recent activity while the desktop app is running. It reads the desktop ChatGPT catalog and local Codex state and history databases in read-only mode. The catalog reader uses conversation IDs, status, timestamps and optional chat names. It never queries messages or account IDs. The two readers work independently, so a missing history database does not hide catalog activity. Starting with 0.1.7, new installs show chat titles by default. Select **Hide chat titles** before starting or under **Settings → Activity & privacy** to keep names hidden. Upgrades keep your saved choice. This profile can include conversations from other signed-in accounts. Titles and snapshots stay in memory. DockPing persists preferences, has no telemetry and never sends chats to a DockPing server.
 
 | Optional check | What it does |
 | --- | --- |
@@ -63,7 +63,9 @@ This is an independent utility by [Kirby Bach](https://kirbybach.me). OpenAI and
 
 ## Test, update or remove
 
-Run `./test.sh` for isolated SQLite, privacy, alert, link, usage and placement fixtures. Run `./test.sh --native` in a graphical Mac session for widget rendering, clicks and VoiceOver actions. The optional synthetic sidebar test reports a skip if the test process lacks Accessibility. The tests do not require your account.
+Run `./test.sh` for isolated ChatGPT catalog, SQLite, privacy, alert, link, usage and placement fixtures. Run `./test.sh --native` in a graphical Mac session for widget rendering, clicks and VoiceOver actions. The optional synthetic sidebar test reports a skip if the test process lacks Accessibility. These tests do not require your account.
+
+For an optional live check, set `DOCKPING_CHECK_ID` to the conversation UUID and run `./test.sh --live-catalog`. It checks local metadata with titles hidden for up to 90 seconds. It succeeds only when that chat is the active headline and the widget action targets its verified chat URL. It never opens the chat or prints its ID.
 
 To update, quit the app and replace it with a fresh download or rebuild it from the latest source. To remove it, turn off Launch at Login, quit, move DockPing.app to the Trash and remove any grant under System Settings → Privacy & Security → Accessibility. To erase preferences, run `defaults delete com.kirbybach.DockPing` while the app is closed. Conversations stay in ChatGPT.
 

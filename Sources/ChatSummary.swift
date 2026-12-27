@@ -8,7 +8,7 @@ extension ChatPhase {
         case .failed: return .systemRed
         case .thinking, .unread: return .systemBlue
         case .done: return .systemGreen
-        case .interrupted, .unknown: return .secondaryLabelColor
+        case .interrupted, .unknown, .recent: return .secondaryLabelColor
         }
     }
 }
