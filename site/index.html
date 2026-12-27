@@ -262,8 +262,12 @@ footer{align-items:flex-start;flex-direction:column;gap:6px;padding-inline:24px}
 .active .desktop{position:sticky;top:0}
 .active .desktop header{z-index:3}
 #start,#skip,.scenes,.pointer{display:none}
-.active:not(.complete) #watch{display:none}
+.active #watch{display:none}
 .active:not(.complete) #start{display:flex;align-items:center;gap:7px;font-weight:550;letter-spacing:-.017em;padding:12px 0}
+@media(prefers-reduced-motion:no-preference){
+  #start svg{animation:scrollHint 2.6s ease-in-out infinite}
+  @keyframes scrollHint{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+}
 .active.playing #skip{display:block;font-weight:550}
 #start:hover,#skip:hover{text-decoration:underline;text-underline-offset:4px}
 .intro{max-width:100%}
